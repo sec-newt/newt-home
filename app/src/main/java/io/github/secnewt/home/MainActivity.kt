@@ -577,6 +577,8 @@ class MainActivity : ComponentActivity() {
                 val on = command.on ?: !(switches[command.what] ?: store.switch(command.what))
                 switches = switches + (command.what to on)
                 store.setSwitch(command.what, on)
+                // The other Newt apps follow Black ICE too.
+                if (command.what == HomeSwitch.ICE) LookProvider.changed(this)
                 if (command.what == HomeSwitch.PEOPLE) {
                     if (on && !canReadContacts()) {
                         askingContacts = true
