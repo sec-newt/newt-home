@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
         reload()
 
         setContent {
-            HomeTheme {
+            HomeTheme(blackIce = switches[HomeSwitch.ICE] == true) {
                 CompositionLocalProvider(LocalHomeLook provides look) {
                     HomeRoute(
                         // Private space apps stay out of search, favorites and folders.

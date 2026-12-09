@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import io.github.secnewt.home.apps.HomeStore
+import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.ui.PinShortcutSheet
 import io.github.secnewt.home.ui.theme.HomeTheme
 
@@ -34,8 +36,9 @@ class PinShortcutActivity : ComponentActivity() {
         } catch (e: Exception) {
             shortcut.`package`
         }
+        val blackIce = HomeStore(this).switch(HomeSwitch.ICE)
         setContent {
-            HomeTheme {
+            HomeTheme(blackIce = blackIce) {
                 PinShortcutSheet(
                     name = name,
                     from = from,

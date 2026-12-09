@@ -51,6 +51,7 @@ import io.github.secnewt.home.apps.Commands
 import io.github.secnewt.home.apps.DayEvent
 import io.github.secnewt.home.apps.Connection
 import io.github.secnewt.home.apps.DeviceStatus
+import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.apps.LauncherApp
 import io.github.secnewt.home.apps.SystemInfo
 import io.github.secnewt.home.apps.ProfileKind
@@ -102,12 +103,13 @@ class HomeScreenTest {
         dark: Boolean,
         fontScale: Float = 1f,
         before: () -> Unit = {},
+        ice: Boolean = false,
         content: @Composable () -> Unit,
     ) {
         composeRule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-                HomeTheme(darkTheme = dark) { content() }
+                HomeTheme(darkTheme = dark, blackIce = ice) { content() }
             }
         }
         before()
@@ -1392,6 +1394,61 @@ class HomeScreenTest {
         // Same row: a name with "2 missed" under it sits a little higher than one without.
         assertTrue("side by side", second.left >= width / 2f && second.top < first.bottom && second.bottom > first.top)
     }
+
+    private val oneMissed get() = favorites.mapIndexed { i, a -> if (i == 0) a.copy(alert = "2 missed") else a }
+
+    @Test
+    fun iceHome() = render("ice_home_dark", dark = true, ice = true) {
+        Home(favs = oneMissed, weather = sunny, agenda = Agenda.Today(events))
+    }
+
+    @Test
+    fun iceHomeLargeText() = render("ice_home_200_percent", dark = true, fontScale = 2f, ice = true) {
+        Home(favs = oneMissed, weather = sunny, agenda = Agenda.Today(events))
+    }
+
+    @Test
+    fun iceCleanHome() = render("ice_clean_home_dark", dark = true, ice = true) {
+        Clean { Home(favs = oneMissed, weather = sunny, agenda = Agenda.Today(events)) }
+    }
+
+    @Test
+    fun iceCleanHomeLargeText() = render("ice_clean_home_200_percent", dark = true, fontScale = 2f, ice = true) {
+        Clean { Home(favs = oneMissed, weather = sunny, agenda = Agenda.Today(events)) }
+    }
+
+    @Test
+    fun iceCleanScene() = render("ice_clean_scene_night", dark = true, ice = true) {
+        Clean { Home(favs = oneMissed, weather = sunny, scene = SkyTone.NIGHT, agenda = Agenda.Today(events)) }
+    }
+
+    @Test
+    fun iceFolders() = render("ice_folders_dark", dark = true, ice = true) { Clean { Home(screen = Screen.FOLDERS) } }
+
+    @Test
+    fun iceAllApps() = render("ice_all_apps_dark", dark = true, ice = true) { Home(screen = Screen.APPS) }
+
+    @Test
+    fun iceSearch() = render("ice_search_dark", dark = true, ice = true) { Home(view = results("s"), query = "s") }
+
+    @Test
+    fun iceCommand() = render("ice_command_dark", dark = true, ice = true) {
+        Home(view = commandResults("timer 10", "start a 10 min timer", ready = true), query = "timer 10")
+    }
+
+    @Test
+    fun iceHelpSheet() = render("ice_help_dark", dark = true, ice = true) {
+        WithHoldMenu(
+            menuOpen = true,
+            menu = {
+                HelpSheet(Commands.HELP, onPick = {}, onDismiss = {}, onSwitchLook = {}, onSwitchButtons = {}, switches = { it.defaultOn || it == HomeSwitch.ICE }, onSwitch = { _, _ -> })
+            },
+        ) { Home() }
+    }
+
+    /** Light mode has no Black ICE: it stays Tokyo Night Day. */
+    @Test
+    fun iceLeavesLightModeAlone() = render("ice_light_is_tokyo_day", dark = false, ice = true) { Home() }
 
     @Test
     fun cleanHomeTilesDark() = render("clean_home_tiles_dark", dark = true) {

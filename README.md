@@ -33,6 +33,15 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   weather wins when Newt Weather is sharing: steel blue for rain, icy for snow, amber and red
   for a storm or warning. Only those accents change; text colors never do, and every sky color
   keeps 7:1 contrast (a test checks each one). `sky off` keeps the usual colors.
+- **Black ICE colors (dark mode).** The desktop's neon theme on the phone: cyan headings, an
+  acid green prompt, purple and electric blue accents on near-black. Everything has a calm
+  steel-to-teal outline except the one thing the screen is about (the next event, the prompt
+  while you type, whatever you're pressing), which gets the full neon outline. A favorite
+  with something waiting, like `2 missed`, gets a red edge as well as its words. Type `ice on`
+  or `theme ice`; `ice off` or `theme tokyo` goes back to Tokyo Night. It's off until you
+  switch it on. Sky colors don't tint Black ICE, and light mode stays as it is. Every text
+  color keeps 7:1 contrast (a test checks each one). For now only Newt Home changes; the
+  other Newt apps keep their usual colors.
 - **The newt by the clock (clean look).** The newt from the app icon sits beside the time, in
   the sky's colors, with a small badge and a word for what's going on: `storm warning`,
   `battery low` (it droops), `charging`, `rain` or `rain soon`, `snow`, `Lord's day` (Sunday
@@ -52,7 +61,7 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   doesn't move at all when Android's animations are off. It hides while you type. `scene off`
   turns it off.
 - **Every one of these is a switch.** At the end of `help`, under **Screen**: Sky colors,
-  Newt by the clock, Big tiles, Math answers, Sky picture and Two favorites to a row, next to Clean look and Screen buttons.
+  Newt by the clock, Big tiles, Math answers, Sky picture, Two favorites to a row and Black ICE colors, next to Clean look and Screen buttons.
 - **Swipe down to close.** Every card that slides up (the calendar, commands, app
   menus and the rest) closes with a swipe down, as well as with back or tapping outside.
   It follows your finger, so a short drag springs back.
