@@ -7,11 +7,13 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import io.github.secnewt.home.apps.HomeStore
+import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.ui.HomeLook
 
 /**
- * Shares Newt Home's look (TERMINAL or CLEAN) with apps signed with the Newt key, so Newt
- * Weather and Newt Phone follow `look terminal` / `look clean`. One row, one column, read-only,
+ * Shares Newt Home's look (TERMINAL or CLEAN) and colors (TOKYO or BLACK_ICE) with apps signed
+ * with the Newt key, so Newt Weather and Newt Phone follow `look terminal` / `look clean` and
+ * `ice on` / `ice off`. One row, two columns, read-only,
  * guarded by a signature permission nobody is asked for. Newt Home is the only switch.
  */
 class LookProvider : ContentProvider() {
@@ -27,8 +29,9 @@ class LookProvider : ContentProvider() {
     ): Cursor? {
         val context = context ?: return null
         if (uri.lastPathSegment != PATH) return null
-        return MatrixCursor(arrayOf(COLUMN)).apply {
-            addRow(arrayOf(HomeLook.named(HomeStore(context).look()).name))
+        val store = HomeStore(context)
+        return MatrixCursor(arrayOf(COLUMN, PALETTE_COLUMN)).apply {
+            addRow(arrayOf(HomeLook.named(store.look()).name, if (store.switch(HomeSwitch.ICE)) BLACK_ICE else TOKYO))
             setNotificationUri(context.contentResolver, uri(context))
         }
     }
@@ -41,6 +44,11 @@ class LookProvider : ContentProvider() {
     companion object {
         const val PATH = "look"
         const val COLUMN = "look"
+
+        /** The colors: [BLACK_ICE] while `ice on`, else [TOKYO]. The names are newt-ui's NewtPalette. */
+        const val PALETTE_COLUMN = "palette"
+        const val TOKYO = "TOKYO"
+        const val BLACK_ICE = "BLACK_ICE"
 
         fun uri(context: Context): Uri = Uri.parse("content://${context.packageName}.look/$PATH")
 

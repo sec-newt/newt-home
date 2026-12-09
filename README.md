@@ -40,8 +40,9 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   with something waiting, like `2 missed`, gets a red edge as well as its words. Type `ice on`
   or `theme ice`; `ice off` or `theme tokyo` goes back to Tokyo Night. It's off until you
   switch it on. Sky colors don't tint Black ICE, and light mode stays as it is. Every text
-  color keeps 7:1 contrast (a test checks each one). For now only Newt Home changes; the
-  other Newt apps keep their usual colors.
+  color keeps 7:1 contrast (a test checks each one). Newt Home shares the choice with the
+  other Newt apps the same way it shares the look; each one follows once it has been updated
+  to wear Black ICE.
 - **The newt by the clock (clean look).** The newt from the app icon sits beside the time, in
   the sky's colors, with a small badge and a word for what's going on: `storm warning`,
   `battery low` (it droops), `charging`, `rain` or `rain soon`, `snow`, `Lord's day` (Sunday
