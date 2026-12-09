@@ -64,6 +64,9 @@ enum class HomeSwitch(
     SCENE("scene", "Sky picture", "Clean dark look: northern lights, sun, rain or snow behind the home screen", "on", "off"),
     TWO_ACROSS("columns", "Two favorites to a row", "Clean look: two to a row even at big text sizes", "2", "1"),
 
+    /** Off until you switch it on. `theme ice` and `theme tokyo` do the same. */
+    ICE("ice", "Black ICE colors", "Dark mode: neon cyan and green on black, like the desktop", "on", "off", defaultOn = false),
+
     /** Off until you switch it on: it needs contact access. Not `contacts`, so a Contacts app still opens by itself. */
     PEOPLE("people", "People in search", "Shows people from your contacts as you type, to call, text or open", "on", "off", defaultOn = false),
 }
@@ -111,6 +114,7 @@ object Commands {
         CommandHelp("look clean", "Plain cards and words, like Newt Phone. look terminal goes back", HelpTopic.APPS),
         CommandHelp("buttons off", "Hides the Folders and All apps buttons; swiping still works. buttons on brings them back", HelpTopic.APPS),
         CommandHelp("sky off", "Plain blue and purple outlines. sky on lets them follow the time and the weather", HelpTopic.APPS),
+        CommandHelp("ice on", "Black ICE colors in dark mode: neon cyan and green, like the desktop. ice off goes back to Tokyo Night", HelpTopic.APPS),
         CommandHelp("scene off", "Hides the sky picture behind the home screen. scene on brings it back", HelpTopic.APPS),
         CommandHelp("columns 1", "One favorite to a row at big text sizes. columns 2 puts two side by side", HelpTopic.APPS),
         CommandHelp("pet off", "Hides the newt by the clock. pet on brings it back", HelpTopic.APPS),
@@ -155,7 +159,9 @@ object Commands {
                 "" -> CommandMatch.Ready(Command.Look(null))
                 "clean", "plain", "modern" -> CommandMatch.Ready(Command.Look(true))
                 "terminal", "classic" -> CommandMatch.Ready(Command.Look(false))
-                else -> CommandMatch.Incomplete(word, "$word clean or $word terminal")
+                "ice", "black ice", "blackice", "neon" -> CommandMatch.Ready(Command.Switch(HomeSwitch.ICE, true))
+                "tokyo", "tokyo night", "tokyonight" -> CommandMatch.Ready(Command.Switch(HomeSwitch.ICE, false))
+                else -> CommandMatch.Incomplete(word, "$word clean or $word terminal, $word ice or $word tokyo")
             }
             "buttons" -> when (lower) {
                 "" -> CommandMatch.Ready(Command.Buttons(null))
@@ -305,6 +311,11 @@ object Commands {
                 true -> "answer math and conversions as you type"
                 false -> "stop answering math and conversions"
                 null -> "switch math answers on or off"
+            }
+            HomeSwitch.ICE -> when (command.on) {
+                true -> "use the Black ICE colors in dark mode"
+                false -> "go back to the Tokyo Night colors"
+                null -> "switch between Black ICE and Tokyo Night colors"
             }
             HomeSwitch.PEOPLE -> when (command.on) {
                 true -> "show people from your contacts when you type"

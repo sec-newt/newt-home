@@ -153,6 +153,24 @@ class CommandsTest {
     }
 
     @Test
+    fun `ice switches the Black ICE colors, and theme ice and theme tokyo do the same`() {
+        assertEquals(Command.Switch(HomeSwitch.ICE, true), ready("ice on"))
+        assertEquals(Command.Switch(HomeSwitch.ICE, false), ready("Ice Off"))
+        assertEquals(Command.Switch(HomeSwitch.ICE, true), ready("theme ice"))
+        assertEquals(Command.Switch(HomeSwitch.ICE, true), ready("theme black ice"))
+        assertEquals(Command.Switch(HomeSwitch.ICE, false), ready("theme tokyo"))
+        assertEquals(Command.Switch(HomeSwitch.ICE, false), ready("look tokyo night"))
+        // The older meanings of `theme` still work.
+        assertEquals(Command.Look(true), ready("theme clean"))
+        assertEquals(Command.Look(null), ready("theme"))
+        assertFalse(HomeSwitch.ICE.defaultOn)
+        assertTrue(Commands.parse("ice") is CommandMatch.Incomplete)
+        val time = { _: Int, _: Int -> "" }
+        assertEquals("use the Black ICE colors in dark mode", Commands.describe(Command.Switch(HomeSwitch.ICE, true), time))
+        assertEquals("go back to the Tokyo Night colors", Commands.describe(Command.Switch(HomeSwitch.ICE, false), time))
+    }
+
+    @Test
     fun `people switch shows contacts in search, off until switched on`() {
         assertEquals(Command.Switch(HomeSwitch.PEOPLE, true), ready("people on"))
         assertEquals(Command.Switch(HomeSwitch.PEOPLE, false), ready("People Off"))

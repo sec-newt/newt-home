@@ -134,6 +134,8 @@ import io.github.secnewt.home.apps.Connection
 import io.github.secnewt.home.apps.DeviceStatus
 import io.github.secnewt.home.apps.LauncherApp
 import io.github.secnewt.home.apps.NewtMood
+import io.github.secnewt.home.ui.theme.IceOutline
+import io.github.secnewt.home.ui.theme.LocalBlackIce
 import io.github.secnewt.home.ui.theme.LocalTerminalColors
 import io.github.secnewt.ui.NewtFonts
 import kotlin.math.absoluteValue
@@ -721,7 +723,7 @@ private fun LetterGrid(letters: List<Pair<String, Int>>, modifier: Modifier = Mo
                 Column(
                     Modifier
                         .heightIn(min = 76.dp)
-                        .glow(pressed(interactions), MaterialTheme.colorScheme.primary, neonOutline(), shape)
+                        .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
                         .clip(shape)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
@@ -824,7 +826,7 @@ private fun LetterStrip(letters: List<String>, onLetter: (Int) -> Unit) {
             Box(
                 Modifier
                     .size(120.dp)
-                    .glow(true, MaterialTheme.colorScheme.secondary, neonOutline(2.dp), RoundedCornerShape(24.dp))
+                    .glow(true, MaterialTheme.colorScheme.secondary, litOutline(2.dp), RoundedCornerShape(24.dp))
                     .clip(RoundedCornerShape(24.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainer),
                 contentAlignment = Alignment.Center,
@@ -944,7 +946,7 @@ private fun NavButton(label: String, spoken: String, modifier: Modifier = Modifi
     Box(
         modifier
             .heightIn(min = if (clean) 56.dp else 52.dp)
-            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, neonOutline(), shape)
+            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
             .clip(shape)
             .background(if (clean) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surfaceContainerLow)
             .then(
@@ -1235,7 +1237,8 @@ private fun CleanClockAndDate(
  */
 @Composable
 private fun Modifier.skyGlow(): Modifier {
-    val color = MaterialTheme.colorScheme.primary.copy(alpha = SKY_GLOW_ALPHA)
+    // Black ICE's cyan is brighter than any sky color, so its glow is fainter to keep text at 7:1.
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = if (LocalBlackIce.current) ICE_GLOW_ALPHA else SKY_GLOW_ALPHA)
     return drawBehind {
         // Centered toward the newt and fully faded before any edge, so it never shows a box.
         val radius = minOf(size.height * 0.5f, size.width * 0.5f)
@@ -1253,6 +1256,9 @@ private fun Modifier.skyGlow(): Modifier {
 
 /** How strong the glow behind the clock is at its brightest. */
 internal const val SKY_GLOW_ALPHA = 0.14f
+
+/** The same glow in Black ICE (ThemeTest checks it). */
+internal const val ICE_GLOW_ALPHA = 0.08f
 
 /**
  * The weather by the date: an icon, the temperature now, and today's high (↑, warm) or
@@ -1489,7 +1495,7 @@ private fun NextEventCard(events: List<DayEvent>, now: Long, time: (Long) -> Str
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(neonOutline(), shape)
+            .border(litOutline(), shape)
             .clickable(onClickLabel = "Today's events", onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -1524,7 +1530,7 @@ private fun FavoriteTile(
             .heightIn(min = if (compact) 64.dp else 84.dp)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(2.dp, tileEdge(app), shape)
             .combinedClickable(
                 onClickLabel = "Open",
                 onLongClickLabel = "More options",
@@ -1566,7 +1572,7 @@ private fun SmallFavoriteTile(app: LauncherApp, onOpen: (LauncherApp) -> Unit, o
             .heightIn(min = 64.dp)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(2.dp, tileEdge(app), shape)
             .combinedClickable(
                 onClickLabel = "Open",
                 onLongClickLabel = "More options",
@@ -1588,12 +1594,34 @@ private fun SmallFavoriteTile(app: LauncherApp, onOpen: (LauncherApp) -> Unit, o
     }
 }
 
-/** The blue-to-purple outline used across Newt apps. */
+/**
+ * A favorite tile's edge. Black ICE: red when something's waiting ("2 missed"), as well as
+ * its words, never instead of them.
+ */
+@Composable
+private fun tileEdge(app: LauncherApp): Color =
+    if (LocalBlackIce.current && app.alert != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
+
+/**
+ * The blue-to-purple outline used across Newt apps. In Black ICE it's the calm steel-to-teal,
+ * so the one [litOutline] on the screen stands out.
+ */
 @Composable
 internal fun neonOutline(width: Dp = 2.dp) = BorderStroke(
     width,
-    Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary)),
+    Brush.linearGradient(
+        if (LocalBlackIce.current) IceOutline.calm else listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary),
+    ),
 )
+
+/**
+ * The outline for the one thing the screen is about (the next event, the prompt while you
+ * type) and for whatever is being pressed. Black ICE: the desktop's full neon border, a
+ * little thicker. Otherwise the same as [neonOutline].
+ */
+@Composable
+internal fun litOutline(width: Dp = 2.dp) =
+    if (LocalBlackIce.current) BorderStroke(width + 0.5.dp, Brush.linearGradient(IceOutline.lit)) else neonOutline(width)
 
 /** Each app keeps the same accent color, picked from its name. */
 @Composable
@@ -1677,7 +1705,7 @@ private fun PersonRow(person: Person, onPerson: (PersonAction) -> Unit, tellApar
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = if (clean) 60.dp else 48.dp)
-                .glow(pressed(interactions), MaterialTheme.colorScheme.primary, neonOutline(), shape)
+                .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
                 .clip(shape)
                 .then(if (open) Modifier.border(neonOutline(), shape) else Modifier)
                 .clickable(
@@ -1764,7 +1792,7 @@ private fun AppRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = if (clean) 60.dp else 48.dp)
-            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, neonOutline(), shape)
+            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
             .clip(shape)
             .then(if (highlighted) Modifier.border(neonOutline(), shape) else Modifier)
             .combinedClickable(
@@ -1830,7 +1858,7 @@ private fun CommandRow(typed: String, command: CommandView, onRun: () -> Unit) {
             .fillMaxWidth()
             .padding(top = 8.dp)
             .heightIn(min = 52.dp)
-            .glow(command.ready && pressed(interactions), prompt, neonOutline(), shape)
+            .glow(command.ready && pressed(interactions), prompt, litOutline(), shape)
             .clip(shape)
             .then(if (command.ready) Modifier.border(neonOutline(), shape) else Modifier)
             .then(
@@ -2018,7 +2046,7 @@ private fun FolderRow(
             // The clean look makes each folder a card; the open one gets the neon outline.
             .then(if (clean) Modifier.padding(top = 10.dp) else Modifier)
             .heightIn(min = if (clean) 64.dp else 48.dp)
-            .glow(pressed(interactions), color, neonOutline(), shape)
+            .glow(pressed(interactions), color, litOutline(), shape)
             .clip(shape)
             .then(
                 when {
@@ -2128,11 +2156,14 @@ private fun Prompt(query: String, onQueryChange: (String) -> Unit, onSubmit: () 
             .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 10.dp)
             .fillMaxWidth()
             .heightIn(min = 60.dp)
-            .glow(focused && !clean, MaterialTheme.colorScheme.primary, neonOutline(), shape)
+            .glow(focused && !clean, MaterialTheme.colorScheme.primary, litOutline(), shape)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .then(
-                if (clean) {
+                if (LocalBlackIce.current) {
+                    // Black ICE: calm at rest, the full neon while you type.
+                    Modifier.border(if (focused) litOutline() else neonOutline(), shape)
+                } else if (clean) {
                     Modifier.border(2.dp, if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary, shape)
                 } else {
                     Modifier.border(neonOutline(), shape)
