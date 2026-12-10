@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.luminance
 import io.github.secnewt.home.apps.SkyTone
-import io.github.secnewt.home.ui.theme.LocalBlackIce
+import io.github.secnewt.ui.blackIce
 
 /**
  * Tints the home screen with the sky: the two accent colors the outlines, headings and the
@@ -16,7 +16,7 @@ import io.github.secnewt.home.ui.theme.LocalBlackIce
 fun SkyTheme(tone: SkyTone, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     // Black ICE keeps its own colors: the sky doesn't tint it.
-    if (tone == SkyTone.NIGHT || LocalBlackIce.current) {
+    if (tone == SkyTone.NIGHT || blackIce()) {
         content()
         return
     }

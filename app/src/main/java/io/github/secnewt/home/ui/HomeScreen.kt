@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import io.github.secnewt.home.apps.SkyTone
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
@@ -134,8 +133,9 @@ import io.github.secnewt.home.apps.Connection
 import io.github.secnewt.home.apps.DeviceStatus
 import io.github.secnewt.home.apps.LauncherApp
 import io.github.secnewt.home.apps.NewtMood
-import io.github.secnewt.home.ui.theme.IceOutline
-import io.github.secnewt.home.ui.theme.LocalBlackIce
+import io.github.secnewt.ui.blackIce
+import io.github.secnewt.ui.litOutline
+import io.github.secnewt.ui.neonOutline
 import io.github.secnewt.home.ui.theme.LocalTerminalColors
 import io.github.secnewt.ui.NewtFonts
 import kotlin.math.absoluteValue
@@ -378,7 +378,7 @@ private fun HomePage(
     val skyOn = scene != null && clean && darkScheme()
     val sky = scene?.takeIf { skyOn && !typing }
     // Black ICE's terminal look gets a floor grid instead, under the same switch.
-    val gridOn = scene != null && !clean && LocalBlackIce.current && darkScheme()
+    val gridOn = scene != null && !clean && blackIce() && darkScheme()
     val motion = rememberSkyMotion(enabled = (skyOn || gridOn) && animateScene)
     val list = rememberLazyListState()
     // On the picture every word sits on a solid card; without it nothing changes.
@@ -1243,7 +1243,7 @@ private fun CleanClockAndDate(
 @Composable
 private fun Modifier.skyGlow(): Modifier {
     // Black ICE's cyan is brighter than any sky color, so its glow is fainter to keep text at 7:1.
-    val color = MaterialTheme.colorScheme.primary.copy(alpha = if (LocalBlackIce.current) ICE_GLOW_ALPHA else SKY_GLOW_ALPHA)
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = if (blackIce()) ICE_GLOW_ALPHA else SKY_GLOW_ALPHA)
     return drawBehind {
         // Centered toward the newt and fully faded before any edge, so it never shows a box.
         val radius = minOf(size.height * 0.5f, size.width * 0.5f)
@@ -1605,28 +1605,7 @@ private fun SmallFavoriteTile(app: LauncherApp, onOpen: (LauncherApp) -> Unit, o
  */
 @Composable
 private fun tileEdge(app: LauncherApp): Color =
-    if (LocalBlackIce.current && app.alert != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
-
-/**
- * The blue-to-purple outline used across Newt apps. In Black ICE it's the calm steel-to-teal,
- * so the one [litOutline] on the screen stands out.
- */
-@Composable
-internal fun neonOutline(width: Dp = 2.dp) = BorderStroke(
-    width,
-    Brush.linearGradient(
-        if (LocalBlackIce.current) IceOutline.calm else listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary),
-    ),
-)
-
-/**
- * The outline for the one thing the screen is about (the next event, the prompt while you
- * type) and for whatever is being pressed. Black ICE: the desktop's full neon border, a
- * little thicker. Otherwise the same as [neonOutline].
- */
-@Composable
-internal fun litOutline(width: Dp = 2.dp) =
-    if (LocalBlackIce.current) BorderStroke(width + 0.5.dp, Brush.linearGradient(IceOutline.lit)) else neonOutline(width)
+    if (blackIce() && app.alert != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
 
 /** Each app keeps the same accent color, picked from its name. */
 @Composable
@@ -2165,7 +2144,7 @@ private fun Prompt(query: String, onQueryChange: (String) -> Unit, onSubmit: () 
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .then(
-                if (LocalBlackIce.current) {
+                if (blackIce()) {
                     // Black ICE: calm at rest, the full neon while you type.
                     Modifier.border(if (focused) litOutline() else neonOutline(), shape)
                 } else if (clean) {

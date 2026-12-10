@@ -32,7 +32,7 @@ class SceneTest {
     @Test
     fun `the Black ICE ground is the theme's own black, so cards sit on it unseen`() {
         SkyTone.entries.forEach { tone ->
-            assertEquals("$tone", io.github.secnewt.home.ui.theme.BlackIce.background, SceneLook.of(tone, ice = true).front)
+            assertEquals("$tone", io.github.secnewt.ui.NewtIce.background, SceneLook.of(tone, ice = true).front)
         }
     }
 
