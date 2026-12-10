@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.foundation.lazy.LazyListState
-import io.github.secnewt.home.ui.theme.LocalBlackIce
+import io.github.secnewt.ui.blackIce
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -61,7 +61,7 @@ private const val SCENE_LOOP_MS = 6_000
  */
 @Composable
 fun SkyScene(tone: SkyTone, horizon: Dp, motion: Animatable<Float, AnimationVector1D>, modifier: Modifier = Modifier) {
-    val ice = LocalBlackIce.current
+    val ice = blackIce()
     val look = remember(tone, ice) { SceneLook.of(tone, ice) }
     // Remembered, so the shapes are only worked out again when the size or the sky changes,
     // not every time the clock ticks.

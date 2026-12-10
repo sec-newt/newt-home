@@ -20,6 +20,7 @@ import io.github.secnewt.ui.NewtTone
 import io.github.secnewt.ui.newtGradient
 import io.github.secnewt.ui.onNewtGradient
 import io.github.secnewt.ui.neonFieldColors
+import io.github.secnewt.ui.neonOutline
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

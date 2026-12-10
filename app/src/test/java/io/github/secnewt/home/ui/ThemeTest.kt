@@ -3,31 +3,34 @@ package io.github.secnewt.home.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
-import io.github.secnewt.home.ui.theme.BlackIce
-import io.github.secnewt.home.ui.theme.IceOutline
 import io.github.secnewt.home.ui.theme.IceTerminal
+import io.github.secnewt.ui.NewtIce
+import io.github.secnewt.ui.NewtIceColors
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Black ICE's colors against the house rule: 7:1 for anything read, 3:1 for outlines. */
+/**
+ * Black ICE's colors against the house rule: 7:1 for anything read, 3:1 for outlines. The
+ * colors are the Newt library's; this checks them where Newt Home uses them.
+ */
 class ThemeTest {
 
     private val grounds = listOf(
-        "background" to BlackIce.background,
-        "card" to BlackIce.surfaceContainerLow,
-        "sheet" to BlackIce.surfaceContainer,
-        "lifted card" to BlackIce.surfaceContainerHigh,
+        "background" to NewtIce.background,
+        "card" to NewtIce.surfaceContainerLow,
+        "sheet" to NewtIce.surfaceContainer,
+        "lifted card" to NewtIce.surfaceContainerHigh,
     )
 
     @Test
     fun `every Black ICE text color keeps 7 to 1 on the background, cards and sheets`() {
         val texts = listOf(
-            "text" to BlackIce.onSurface,
-            "muted text" to BlackIce.onSurfaceVariant,
-            "cyan" to BlackIce.primary,
-            "purple" to BlackIce.secondary,
-            "blue" to BlackIce.tertiary,
-            "red" to BlackIce.error,
+            "text" to NewtIce.onSurface,
+            "muted text" to NewtIce.onSurfaceVariant,
+            "cyan" to NewtIce.primary,
+            "purple" to NewtIce.secondary,
+            "blue" to NewtIce.tertiary,
+            "red" to NewtIce.error,
             "green prompt" to IceTerminal.prompt,
             "amber" to IceTerminal.warn,
         )
@@ -42,10 +45,10 @@ class ThemeTest {
     @Test
     fun `dark text on a filled Black ICE button keeps 7 to 1`() {
         for ((name, fill, on) in listOf(
-            Triple("cyan", BlackIce.primary, BlackIce.onPrimary),
-            Triple("purple", BlackIce.secondary, BlackIce.onSecondary),
-            Triple("blue", BlackIce.tertiary, BlackIce.onTertiary),
-            Triple("red", BlackIce.error, BlackIce.onError),
+            Triple("cyan", NewtIce.primary, NewtIce.onPrimary),
+            Triple("purple", NewtIce.secondary, NewtIce.onSecondary),
+            Triple("blue", NewtIce.tertiary, NewtIce.onTertiary),
+            Triple("red", NewtIce.error, NewtIce.onError),
         )) {
             val ratio = contrast(on, fill)
             assertTrue("on $name: ${"%.2f".format(ratio)}:1", ratio >= 7f)
@@ -54,7 +57,7 @@ class ThemeTest {
 
     @Test
     fun `Black ICE outlines keep 3 to 1 so cards read as cards`() {
-        val edges = IceOutline.calm + IceOutline.lit + BlackIce.outline + BlackIce.outlineVariant
+        val edges = NewtIceColors.calm + NewtIceColors.lit + NewtIce.outline + NewtIce.outlineVariant
         for (edge in edges) {
             for ((where, ground) in grounds.take(2)) {
                 val ratio = contrast(edge, ground)
@@ -65,8 +68,8 @@ class ThemeTest {
 
     @Test
     fun `the cyan glow behind the clock keeps the clock and date at 7 to 1`() {
-        val glow = BlackIce.primary.copy(alpha = ICE_GLOW_ALPHA).compositeOver(BlackIce.background)
-        for (text in listOf(BlackIce.onBackground, BlackIce.onSurfaceVariant, BlackIce.tertiary)) {
+        val glow = NewtIce.primary.copy(alpha = ICE_GLOW_ALPHA).compositeOver(NewtIce.background)
+        for (text in listOf(NewtIce.onBackground, NewtIce.onSurfaceVariant, NewtIce.tertiary)) {
             val ratio = contrast(text, glow)
             assertTrue("${"%.2f".format(ratio)}:1", ratio >= 7f)
         }
