@@ -377,7 +377,10 @@ private fun HomePage(
     // The sky picture: clean dark look only, and not while typing (results get plain ground).
     val skyOn = scene != null && clean && darkScheme()
     val sky = scene?.takeIf { skyOn && !typing }
-    val motion = rememberSkyMotion(enabled = skyOn && animateScene)
+    // Black ICE's terminal look gets a floor grid instead, under the same switch.
+    val gridOn = scene != null && !clean && LocalBlackIce.current && darkScheme()
+    val motion = rememberSkyMotion(enabled = (skyOn || gridOn) && animateScene)
+    val list = rememberLazyListState()
     // On the picture every word sits on a solid card; without it nothing changes.
     val card = if (sky != null) {
         Modifier
@@ -391,8 +394,10 @@ private fun HomePage(
     val window = (LocalConfiguration.current.screenHeightDp.dp * 0.2f).coerceIn(96.dp, 200.dp)
     Box(Modifier.fillMaxSize()) {
     if (sky != null) SkyScene(sky, horizon = window + 8.dp, motion = motion, modifier = Modifier.fillMaxSize())
+    if (gridOn && !typing) FloorGrid(list, motion, Modifier.fillMaxSize())
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
+            state = list,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()

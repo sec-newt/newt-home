@@ -1422,6 +1422,45 @@ class HomeScreenTest {
         Clean { Home(favs = oneMissed, weather = sunny, scene = SkyTone.NIGHT, agenda = Agenda.Today(events)) }
     }
 
+    // Black ICE's own backgrounds: every sky over the city, and the terminal look's floor grid.
+    @Test
+    fun iceSceneDawn() = render("ice_scene_dawn", dark = true, ice = true) { Clean { Home(weather = sunny, scene = SkyTone.DAWN) } }
+
+    @Test
+    fun iceSceneDay() = render("ice_scene_day", dark = true, ice = true) { Clean { Home(weather = sunny, scene = SkyTone.DAY) } }
+
+    @Test
+    fun iceSceneDusk() = render("ice_scene_dusk", dark = true, ice = true) { Clean { Home(weather = sunny, scene = SkyTone.DUSK) } }
+
+    @Test
+    fun iceSceneOvercast() = render("ice_scene_overcast", dark = true, ice = true) { Clean { Home(scene = SkyTone.OVERCAST) } }
+
+    @Test
+    fun iceSceneRain() = render("ice_scene_rain", dark = true, ice = true) {
+        Clean { Home(scene = SkyTone.RAIN, headsUp = "Rain likely around 3 PM", weather = sunny) }
+    }
+
+    @Test
+    fun iceSceneSnow() = render("ice_scene_snow", dark = true, ice = true) { Clean { Home(scene = SkyTone.SNOW) } }
+
+    @Test
+    fun iceSceneStorm() = render("ice_scene_storm", dark = true, ice = true) { Clean { Home(weather = stormWarning, scene = SkyTone.STORM) } }
+
+    @Test
+    fun iceGrid() = render("ice_grid_dark", dark = true, ice = true) {
+        Home(favs = oneMissed, weather = sunny, scene = SkyTone.NIGHT, agenda = Agenda.Today(events))
+    }
+
+    /** At big text the list fills the screen, so the grid steps aside: no line behind a word. */
+    @Test
+    fun iceGridLargeText() = render("ice_grid_200_percent", dark = true, fontScale = 2f, ice = true) {
+        Home(favs = oneMissed, weather = sunny, scene = SkyTone.NIGHT, agenda = Agenda.Today(events))
+    }
+
+    /** The grid is Black ICE's: Tokyo Night's terminal look stays as it was. */
+    @Test
+    fun gridIsIceOnly() = render("grid_tokyo_is_plain", dark = true) { Home(favs = oneMissed, scene = SkyTone.NIGHT) }
+
     @Test
     fun iceFolders() = render("ice_folders_dark", dark = true, ice = true) { Clean { Home(screen = Screen.FOLDERS) } }
 
