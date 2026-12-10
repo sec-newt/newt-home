@@ -61,6 +61,13 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   picture. It moves for 30 seconds when you come home, then holds still to save battery, and
   doesn't move at all when Android's animations are off. It hides while you type. `scene off`
   turns it off.
+- **Black ICE backgrounds.** With `ice on`, the sky picture is redrawn in the theme's neon over
+  a city skyline with lit windows: the northern lights in green, cyan and purple, a striped sun
+  at dawn and dusk, a deep blue day, cyan rain on a wet street, snow on the rooftops, and a
+  yellow bolt in a storm. The terminal look gets cyan scanlines and a neon floor grid in the
+  empty lower part of the home screen. The grid never goes behind words: it starts below the
+  last line of the list, so a long list or big text leaves less of it, or none. Both move for
+  30 seconds like the sky picture, and `scene off` hides both.
 - **Every one of these is a switch.** At the end of `help`, under **Screen**: Sky colors,
   Newt by the clock, Big tiles, Math answers, Sky picture, Two favorites to a row and Black ICE colors, next to Clean look and Screen buttons.
 - **Swipe down to close.** Every card that slides up (the calendar, commands, app

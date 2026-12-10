@@ -61,7 +61,7 @@ enum class HomeSwitch(
     NEWT("pet", "Newt by the clock", "Clean look: shows how the phone and the day are going", "on", "off"),
     BIG_TILES("tiles", "Big tiles", "Clean look: taller favorites, icon above the name", "big", "small", defaultOn = false),
     MATH("answers", "Math answers", "Answers math and conversions as you type, like 5 km to mi", "on", "off"),
-    SCENE("scene", "Sky picture", "Clean dark look: northern lights, sun, rain or snow behind the home screen", "on", "off"),
+    SCENE("scene", "Sky picture", "Dark mode: the sky behind the clean look, or the floor grid behind Black ICE's terminal look", "on", "off"),
     TWO_ACROSS("columns", "Two favorites to a row", "Clean look: two to a row even at big text sizes", "2", "1"),
 
     /** Off until you switch it on. `theme ice` and `theme tokyo` do the same. */
@@ -115,7 +115,7 @@ object Commands {
         CommandHelp("buttons off", "Hides the Folders and All apps buttons; swiping still works. buttons on brings them back", HelpTopic.APPS),
         CommandHelp("sky off", "Plain blue and purple outlines. sky on lets them follow the time and the weather", HelpTopic.APPS),
         CommandHelp("ice on", "Black ICE colors in dark mode: neon cyan and green, like the desktop. ice off goes back to Tokyo Night", HelpTopic.APPS),
-        CommandHelp("scene off", "Hides the sky picture behind the home screen. scene on brings it back", HelpTopic.APPS),
+        CommandHelp("scene off", "Hides the picture behind the home screen: the sky, or Black ICE's floor grid. scene on brings it back", HelpTopic.APPS),
         CommandHelp("columns 1", "One favorite to a row at big text sizes. columns 2 puts two side by side", HelpTopic.APPS),
         CommandHelp("pet off", "Hides the newt by the clock. pet on brings it back", HelpTopic.APPS),
         CommandHelp("answers off", "Stops showing math and conversion answers. answers on brings them back", HelpTopic.MATH),
