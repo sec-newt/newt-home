@@ -18,6 +18,15 @@ class DeviceStatusTest {
     }
 
     @Test
+    fun `the time goes first with no label, and a VPN after the connection`() {
+        assertEquals(
+            listOf("" to "13:22", "bat" to "54%", "wifi" to "●", "vpn" to "●"),
+            DeviceStatus(54, false, Connection.WIFI, vpn = true).parts(time = "13:22"),
+        )
+        assertEquals("13:22, Battery 54 percent, on Wi-Fi, VPN on", DeviceStatus(54, false, Connection.WIFI, vpn = true).spoken("13:22"))
+    }
+
+    @Test
     fun `low battery stops counting as low while charging`() {
         assertEquals(true, DeviceStatus(15).batteryLow)
         assertEquals(false, DeviceStatus(15, charging = true).batteryLow)

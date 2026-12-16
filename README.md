@@ -69,7 +69,8 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   last line of the list, so a long list or big text leaves less of it, or none. Both move for
   30 seconds like the sky picture, and `scene off` hides both.
 - **Every one of these is a switch.** At the end of `help`, under **Screen**: Sky colors,
-  Newt by the clock, Big tiles, Math answers, Sky picture, Two favorites to a row and Black ICE colors, next to Clean look and Screen buttons.
+  Newt by the clock, Big tiles, Math answers, Sky picture, Two favorites to a row, Black ICE
+  colors, Time in the status line and VPN in the status line, next to Clean look and Screen buttons.
 - **Swipe down to close.** Every card that slides up (the calendar, commands, app
   menus and the rest) closes with a swipe down, as well as with back or tapping outside.
   It follows your finger, so a short drag springs back.
@@ -153,6 +154,10 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
 - **Terminal status line.** `[bat 54%] [wifi ●]` replaces Android's status bar on the
   home screen. Swipe down from the top edge to bring Android's bar and your
   notifications back.
+  - **The time** shows at the start of it, `[13:22]`, whenever the big clock isn't on
+    screen: on Folders, in All apps and while you type. `time off` turns it off.
+  - **`[vpn ●]`** shows while a VPN like Tailscale is on. Android only says that *a* VPN
+    is on, not which one or whether it can reach anything. `vpn off` turns it off.
 
 - **Websites as apps.** In your browser (Vanadium or most others), choose **Add to home
   screen**. Newt Home asks first, then lists the site in All apps and search with a

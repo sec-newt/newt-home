@@ -15,8 +15,8 @@ import androidx.core.content.ContextCompat
 /**
  * Watches the battery and the connection type for the status line, while the home screen
  * is showing. The battery needs no permission; the connection type needs "view network
- * connections", which only says whether the phone is on Wi-Fi or mobile data. The launcher
- * still has no internet access of its own.
+ * connections", which only says whether the phone is on Wi-Fi or mobile data, and whether a
+ * VPN is on. The launcher still has no internet access of its own.
  */
 class DeviceWatcher(private val context: Context, private val onChange: (DeviceStatus) -> Unit) {
 
@@ -41,10 +41,11 @@ class DeviceWatcher(private val context: Context, private val onChange: (DeviceS
                 // A VPN or anything else still counts as connected; show nothing rather than guess.
                 else -> Connection.UNKNOWN
             }
-            update(status.copy(connection = type))
+            // A VPN's network carries the Wi-Fi or mobile network under it too, so both show.
+            update(status.copy(connection = type, vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)))
         }
 
-        override fun onLost(network: Network) = update(status.copy(connection = Connection.OFFLINE))
+        override fun onLost(network: Network) = update(status.copy(connection = Connection.OFFLINE, vpn = false))
     }
 
     private var watching = false
@@ -59,7 +60,7 @@ class DeviceWatcher(private val context: Context, private val onChange: (DeviceS
             IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
-        if (connectivity.activeNetwork == null) update(status.copy(connection = Connection.OFFLINE))
+        if (connectivity.activeNetwork == null) update(status.copy(connection = Connection.OFFLINE, vpn = false))
         connectivity.registerDefaultNetworkCallback(network, main)
     }
 

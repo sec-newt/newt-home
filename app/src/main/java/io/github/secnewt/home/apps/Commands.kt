@@ -69,6 +69,9 @@ enum class HomeSwitch(
 
     /** Off until you switch it on: it needs contact access. Not `contacts`, so a Contacts app still opens by itself. */
     PEOPLE("people", "People in search", "Shows people from your contacts as you type, to call, text or open", "on", "off", defaultOn = false),
+
+    BAR_TIME("time", "Time in the status line", "Shows the time at the top when the big clock isn't on screen", "on", "off"),
+    VPN("vpn", "VPN in the status line", "Shows [vpn ●] while a VPN like Tailscale is on", "on", "off"),
 }
 
 private val NUMBER = Regex("""\+?[\d\s().\-*#]*\d[\d\s().\-*#]*""")
@@ -119,6 +122,8 @@ object Commands {
         CommandHelp("columns 1", "One favorite to a row at big text sizes. columns 2 puts two side by side", HelpTopic.APPS),
         CommandHelp("pet off", "Hides the newt by the clock. pet on brings it back", HelpTopic.APPS),
         CommandHelp("answers off", "Stops showing math and conversion answers. answers on brings them back", HelpTopic.MATH),
+        CommandHelp("time off", "Stops showing the time in the status line on other screens and while typing. time on brings it back", HelpTopic.APPS),
+        CommandHelp("vpn off", "Stops showing when a VPN like Tailscale is on. vpn on brings it back", HelpTopic.APPS),
         CommandHelp("tiles big", "Taller favorites, icon above the name. tiles small fits more on the screen", HelpTopic.APPS),
         CommandHelp("help", "This list", HelpTopic.APPS),
     )
@@ -321,6 +326,16 @@ object Commands {
                 true -> "show people from your contacts when you type"
                 false -> "stop showing people when you type"
                 null -> "show or hide people when you type"
+            }
+            HomeSwitch.BAR_TIME -> when (command.on) {
+                true -> "show the time in the status line"
+                false -> "hide the time in the status line"
+                null -> "show or hide the time in the status line"
+            }
+            HomeSwitch.VPN -> when (command.on) {
+                true -> "show when a VPN is on"
+                false -> "stop showing when a VPN is on"
+                null -> "show or hide the VPN in the status line"
             }
         }
         is Command.Answer -> "= ${command.shown}"
