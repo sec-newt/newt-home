@@ -71,7 +71,7 @@ enum class HomeSwitch(
     PEOPLE("people", "People in search", "Shows people from your contacts as you type, to call, text or open", "on", "off", defaultOn = false),
 
     BAR_TIME("time", "Time in the status line", "Shows the time at the top when the big clock isn't on screen", "on", "off"),
-    VPN("vpn", "VPN in the status line", "Shows [vpn ●] while a VPN like Tailscale is on", "on", "off"),
+    VPN("vpn", "VPN in the status line", "Shows VPN at the top while a VPN like Tailscale is on", "on", "off"),
 }
 
 private val NUMBER = Regex("""\+?[\d\s().\-*#]*\d[\d\s().\-*#]*""")

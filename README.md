@@ -157,7 +157,9 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   - **The time** shows at the start of it, `[13:22]`, whenever the big clock isn't on
     screen: on Folders, in All apps and while you type. `time off` turns it off.
   - **`[vpn ●]`** shows while a VPN like Tailscale is on. Android only says that *a* VPN
-    is on, not which one or whether it can reach anything. `vpn off` turns it off.
+    is on, not which one or whether it can reach anything, and only when Newt Home's own
+    traffic goes through it: if the VPN app leaves Newt Home out, it won't show. `vpn off`
+    turns it off.
 
 - **Websites as apps.** In your browser (Vanadium or most others), choose **Add to home
   screen**. Newt Home asks first, then lists the site in All apps and search with a

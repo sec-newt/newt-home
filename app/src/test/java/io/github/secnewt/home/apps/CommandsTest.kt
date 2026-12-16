@@ -189,6 +189,8 @@ class CommandsTest {
         assertEquals(Command.Switch(HomeSwitch.VPN, false), ready("vpn off"))
         assertEquals(Command.Switch(HomeSwitch.VPN, true), ready("VPN on"))
         assertTrue(Commands.parse("time") is CommandMatch.Incomplete)
+        // On purpose: `v` waits for Enter now, so typing `vpn off` never opens a V app midway.
+        assertTrue(Commands.mightBecomeCommand("v"))
     }
 
     @Test

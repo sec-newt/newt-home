@@ -244,7 +244,7 @@ fun HomeScreen(
     bootKey: Int = 0,
     animateBoot: Boolean = false,
     status: DeviceStatus = DeviceStatus(),
-    /** Show [clock] in the status line whenever the big clock isn't on screen (`time off` stops it). */
+    /** Show [clock] in the status line on Folders, All apps and while typing (`time off` stops it). */
     timeInBar: Boolean = true,
     screen: Screen = Screen.HOME,
     onScreen: (Screen) -> Unit = {},
