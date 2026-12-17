@@ -16,6 +16,11 @@ data class DeviceStatus(
     val connection: Connection = Connection.UNKNOWN,
     /** Shown while the flashlight is on, so it's never left on by accident. */
     val flashlight: Boolean = false,
+    /**
+     * A VPN (like Tailscale) is on. Android doesn't say which app runs it, or whether the
+     * other end answers, only that one is up.
+     */
+    val vpn: Boolean = false,
 ) {
     val batteryLow: Boolean get() = battery != null && battery <= LOW_BATTERY && !charging
 
@@ -29,8 +34,12 @@ data class DeviceStatus(
             else -> BatteryLevel.GOOD
         }
 
-    /** The pieces of the line, like `[bat 54%]` and `[wifi ●]`, label first. */
-    fun parts(): List<Pair<String, String>> = buildList {
+    /**
+     * The pieces of the line, like `[bat 54%]` and `[wifi ●]`, label first. [time] goes
+     * first with no label (`[13:22]`), when the big clock isn't on screen.
+     */
+    fun parts(time: String? = null): List<Pair<String, String>> = buildList {
+        if (time != null) add("" to time)
         if (battery != null) {
             val detail = when {
                 charging -> " charging"
@@ -45,11 +54,13 @@ data class DeviceStatus(
             Connection.OFFLINE -> add("net" to "offline")
             Connection.UNKNOWN -> Unit
         }
+        if (vpn) add("vpn" to "●")
         if (flashlight) add("light" to "on")
     }
 
     /** The same, as a screen reader should say it. */
-    fun spoken(): String = buildList {
+    fun spoken(time: String? = null): String = buildList {
+        if (time != null) add(time)
         if (battery != null) {
             add(
                 "Battery $battery percent" + when {
@@ -65,6 +76,7 @@ data class DeviceStatus(
             Connection.OFFLINE -> add("offline")
             Connection.UNKNOWN -> Unit
         }
+        if (vpn) add("VPN on")
         if (flashlight) add("flashlight on")
     }.joinToString(", ")
 

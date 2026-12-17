@@ -183,6 +183,17 @@ class CommandsTest {
     }
 
     @Test
+    fun `time and vpn switch what the status line shows`() {
+        assertEquals(Command.Switch(HomeSwitch.BAR_TIME, false), ready("time off"))
+        assertEquals(Command.Switch(HomeSwitch.BAR_TIME, true), ready("Time on"))
+        assertEquals(Command.Switch(HomeSwitch.VPN, false), ready("vpn off"))
+        assertEquals(Command.Switch(HomeSwitch.VPN, true), ready("VPN on"))
+        assertTrue(Commands.parse("time") is CommandMatch.Incomplete)
+        // On purpose: `v` waits for Enter now, so typing `vpn off` never opens a V app midway.
+        assertTrue(Commands.mightBecomeCommand("v"))
+    }
+
+    @Test
     fun `a switch word alone asks for on or off, so Enter still opens an app`() {
         assertTrue(Commands.parse("sky") is CommandMatch.Incomplete)
         assertTrue(Commands.parse("pet") is CommandMatch.Incomplete)

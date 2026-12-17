@@ -13,6 +13,9 @@ import androidx.compose.foundation.background
 import io.github.secnewt.home.apps.WeatherHour
 import io.github.secnewt.home.apps.WeatherNow
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
@@ -171,6 +174,7 @@ class HomeScreenTest {
         scene: SkyTone? = null,
         twoAcross: Boolean = true,
         onPerson: (PersonAction) -> Unit = {},
+        timeInBar: Boolean = true,
     ) = HomeScreen(
         clock = "13:22",
         date = "Fri, Oct 9",
@@ -212,6 +216,7 @@ class HomeScreenTest {
         scene = scene,
         twoAcross = twoAcross,
         onPerson = onPerson,
+        timeInBar = timeInBar,
     )
 
     /** The screen squeezed into what an open keyboard leaves (about the top 60%). */
@@ -1156,6 +1161,50 @@ class HomeScreenTest {
     @Test
     fun terminalBatteryGettingLow() = render("battery_getting_low_light", dark = false) {
         Home(status = DeviceStatus(battery = 24, connection = Connection.WIFI))
+    }
+
+    @Test
+    fun theBarHasTheTimeOnlyWhenTheBigClockIsHidden() {
+        var screen by mutableStateOf(Screen.HOME)
+        var typing by mutableStateOf(false)
+        composeRule.setContent {
+            HomeTheme(darkTheme = true) {
+                Home(screen = screen, view = if (typing) results("s") else HomeView.Favorites, query = if (typing) "s" else "")
+            }
+        }
+        // Home, at rest: the big clock has the time, so the bar doesn't say it twice.
+        composeRule.onNodeWithContentDescription("Battery 54 percent, on Wi-Fi").assertExists()
+        typing = true
+        composeRule.onNodeWithContentDescription("13:22, Battery 54 percent, on Wi-Fi").assertExists()
+        typing = false
+        screen = Screen.APPS
+        composeRule.onNodeWithContentDescription("13:22, Battery 54 percent, on Wi-Fi").assertExists()
+    }
+
+    @Test
+    fun timeOffKeepsTheTimeOutOfTheBar() {
+        composeRule.setContent { HomeTheme(darkTheme = true) { Home(screen = Screen.APPS, timeInBar = false) } }
+        composeRule.onNodeWithContentDescription("Battery 54 percent, on Wi-Fi").assertExists()
+    }
+
+    @Test
+    fun barWithTimeAndVpn() = render("bar_time_vpn_dark", dark = true) {
+        Home(screen = Screen.FOLDERS, status = DeviceStatus(battery = 54, connection = Connection.WIFI, vpn = true))
+    }
+
+    @Test
+    fun barWithTimeAndVpnLargeText() = render("bar_time_vpn_200_percent", dark = false, fontScale = 2f) {
+        Home(screen = Screen.FOLDERS, status = DeviceStatus(battery = 54, connection = Connection.WIFI, vpn = true))
+    }
+
+    @Test
+    fun cleanBarWithTimeAndVpn() = render("clean_bar_time_vpn_dark", dark = true) {
+        Clean { Home(screen = Screen.FOLDERS, status = DeviceStatus(battery = 54, connection = Connection.WIFI, vpn = true)) }
+    }
+
+    @Test
+    fun cleanBarWithTimeAndVpnLargeText() = render("clean_bar_time_vpn_200_percent", dark = false, fontScale = 2f) {
+        Clean { Home(screen = Screen.FOLDERS, status = DeviceStatus(battery = 54, charging = true, connection = Connection.MOBILE, vpn = true)) }
     }
 
     @Test

@@ -244,6 +244,8 @@ fun HomeScreen(
     bootKey: Int = 0,
     animateBoot: Boolean = false,
     status: DeviceStatus = DeviceStatus(),
+    /** Show [clock] in the status line on Folders, All apps and while typing (`time off` stops it). */
+    timeInBar: Boolean = true,
     screen: Screen = Screen.HOME,
     onScreen: (Screen) -> Unit = {},
     agenda: Agenda = Agenda.Off,
@@ -288,7 +290,9 @@ fun HomeScreen(
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         if (!cleanLook()) GadgetBackground()
         Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
-            StatusLine(status, onStatusTap)
+            // The big clock is on screen only on home, not while typing; elsewhere the bar has the time.
+            val bigClockShowing = !appsOpen && pager.currentPage == 1 && view !is HomeView.Results
+            StatusLine(status, clock.takeIf { timeInBar && !bigClockShowing }, onStatusTap)
             Box(Modifier.weight(1f)) {
                 HorizontalPager(
                     state = pager,
@@ -979,11 +983,11 @@ private fun NavButton(label: String, spoken: String, modifier: Modifier = Modifi
  * home screen; swipe down from the top edge to bring it and notifications back).
  */
 @Composable
-private fun StatusLine(status: DeviceStatus, onTap: () -> Unit) {
-    val parts = status.parts()
+private fun StatusLine(status: DeviceStatus, time: String?, onTap: () -> Unit) {
+    val parts = status.parts(time)
     if (parts.isEmpty()) return
     if (cleanLook()) {
-        CleanStatus(status, onTap)
+        CleanStatus(status, time, onTap)
         return
     }
     val label = LocalTerminalColors.current.prompt
@@ -992,8 +996,11 @@ private fun StatusLine(status: DeviceStatus, onTap: () -> Unit) {
             parts.forEachIndexed { i, (name, value) ->
                 if (i > 0) append(" ")
                 append("[")
-                withStyle(SpanStyle(color = label, fontWeight = FontWeight.Bold)) { append(name) }
-                append(" ")
+                // The time has no label: `[13:22]`.
+                if (name.isNotEmpty()) {
+                    withStyle(SpanStyle(color = label, fontWeight = FontWeight.Bold)) { append(name) }
+                    append(" ")
+                }
                 val level = status.batteryLevel
                 if (name == "bat" && level != null) {
                     // Green, amber getting low, red low, like Android's battery.
@@ -1016,7 +1023,7 @@ private fun StatusLine(status: DeviceStatus, onTap: () -> Unit) {
             .clickable(onClickLabel = "System info", onClick = onTap)
             .padding(horizontal = 8.dp, vertical = 14.dp)
             .clearAndSetSemantics {
-                contentDescription = status.spoken()
+                contentDescription = status.spoken(time)
                 onClick(label = "System info") {
                     onTap()
                     true
@@ -1025,9 +1032,10 @@ private fun StatusLine(status: DeviceStatus, onTap: () -> Unit) {
     )
 }
 
-/** The clean look's status: "Wi-Fi · 82%" in a pill. Tap it for the system info. */
+/** The clean look's status: "13:22 · Wi-Fi · VPN · 82%" in a pill. Tap it for the system info. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CleanStatus(status: DeviceStatus, onTap: () -> Unit) {
+private fun CleanStatus(status: DeviceStatus, time: String?, onTap: () -> Unit) {
     val network = when (status.connection) {
         Connection.WIFI -> "Wi-Fi"
         Connection.MOBILE -> "Mobile data"
@@ -1052,7 +1060,7 @@ private fun CleanStatus(status: DeviceStatus, onTap: () -> Unit) {
             .clickable(onClickLabel = "System info", onClick = onTap)
             .padding(horizontal = 16.dp, vertical = 10.dp)
             .clearAndSetSemantics {
-                contentDescription = status.spoken()
+                contentDescription = status.spoken(time)
                 onClick(label = "System info") {
                     onTap()
                     true
@@ -1061,21 +1069,34 @@ private fun CleanStatus(status: DeviceStatus, onTap: () -> Unit) {
         contentAlignment = Alignment.CenterStart,
     ) {
         val text = MaterialTheme.colorScheme.onSurfaceVariant
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (network != null) {
-                Text(network, fontFamily = NewtFonts.Body, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = text)
-            }
-            val level = status.batteryLevel
-            if (battery != null && level != null) {
-                if (network != null) Text("·", fontSize = 17.sp, color = text)
-                BatteryBar(status.battery ?: 0, level)
+        // Each piece wraps whole at big text sizes, never squeezed a letter to a line.
+        val pieces = listOfNotNull(time, network, "VPN".takeIf { status.vpn })
+        val level = status.batteryLevel
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            pieces.forEachIndexed { i, piece ->
                 Text(
-                    battery,
+                    if (i > 0) "· $piece" else piece,
                     fontFamily = NewtFonts.Body,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (status.batteryLow) MaterialTheme.colorScheme.error else text,
+                    color = text,
                 )
+            }
+            if (battery != null && level != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (pieces.isNotEmpty()) Text("·", fontSize = 17.sp, color = text)
+                    BatteryBar(status.battery ?: 0, level)
+                    Text(
+                        battery,
+                        fontFamily = NewtFonts.Body,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (status.batteryLow) MaterialTheme.colorScheme.error else text,
+                    )
+                }
             }
             if (status.flashlight) {
                 Text("· Flashlight on", fontFamily = NewtFonts.Body, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = text)

@@ -500,7 +500,9 @@ fun HomeRoute(
             folderOf = { Folders.folderOf(folders, it.key) },
             bootKey = bootKey,
             animateBoot = animateBoot,
-            status = status,
+            // `vpn off` hides it; the big clock's time shows in the bar unless `time off`.
+            status = if (isOn(HomeSwitch.VPN)) status else status.copy(vpn = false),
+            timeInBar = isOn(HomeSwitch.BAR_TIME),
             showButtons = showButtons,
             onClock = onClock,
             // With events on, the date opens the day's list (which has "Open calendar").

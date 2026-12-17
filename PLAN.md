@@ -30,7 +30,7 @@ Mock-up of this direction (v2): the same link as above.
 - **Boot type-out.** Coming home, `newt@home:~$ date` types itself out and the clock fades in, in under half a second. Off when Android's animations are off. Favorites never wait for it.
 - **Neon glow** on whatever is pressed, on the prompt while typing, and softly around the clock.
 - **A color for each folder:** AI purple, Blind tools cyan, Games green, Productivity blue.
-- **Terminal status line** `[bat 54%] [wifi ●]` in place of Android's status bar, which is hidden on the home screen only (swipe down from the top edge brings it and notifications back). Battery needs no permission; Wi-Fi or mobile needs "view network connections", which can't open connections.
+- **Terminal status line** `[bat 54%] [wifi ●]` in place of Android's status bar, which is hidden on the home screen only (swipe down from the top edge brings it and notifications back). Battery needs no permission; Wi-Fi or mobile needs "view network connections", which can't open connections. The same permission shows `[vpn ●]` while a VPN carries the launcher's traffic (Android won't say which app runs it). The time leads the line, `[13:22]`, on Folders, in All apps and while typing, where the big clock isn't shown. `time` and `vpn` switch them.
 - **Tokyo Night stays the default.** Any other theme (amber retro screen is the first candidate) is an optional switch in settings.
 
 - **Terminal session layout.** Lines start with `newt@home:~$`, text is monospace (JetBrains Mono), and the prompt sits at the bottom like a shell.
