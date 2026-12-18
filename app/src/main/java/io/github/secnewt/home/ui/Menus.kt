@@ -1,11 +1,5 @@
 package io.github.secnewt.home.ui
 
-import io.github.secnewt.ui.NewtAction
-import io.github.secnewt.ui.NewtActionGrid
-import io.github.secnewt.ui.NewtButton
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
@@ -65,6 +59,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -134,12 +129,14 @@ fun WithHoldMenu(menuOpen: Boolean, menu: @Composable () -> Unit, content: @Comp
 
 /**
  * A sheet rising from the bottom over a dimmed screen, with a [header] and the menu's
- * choices. Swiping it down, tapping outside it, Cancel, or Back closes it.
+ * choices. Swiping it down, tapping outside it, Cancel, or Back closes it. With [closeX], a ✕
+ * at the header's end closes it too, in place of a Cancel button.
  */
 @Composable
 private fun MenuSheet(
     onDismiss: () -> Unit,
     header: @Composable () -> Unit,
+    closeX: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val swipe = rememberSwipeDismiss(onDismiss)
@@ -175,7 +172,19 @@ private fun MenuSheet(
                     .clearAndSetSemantics { },
             )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-                header()
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) { header() }
+                if (closeX) {
+                    Box(
+                        Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable(onClickLabel = "Close menu", onClick = onDismiss)
+                            .semantics { contentDescription = "Close menu" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                    }
+                }
             }
             content()
         }
@@ -260,6 +269,7 @@ fun HoldMenu(
             Spacer(Modifier.width(12.dp))
             SheetTitle(app.name)
         },
+        closeX = page == AppMenuPage.MAIN,
     ) {
         when (page) {
             AppMenuPage.MAIN -> {
@@ -268,55 +278,51 @@ fun HoldMenu(
                     MenuHeading("Jump to")
                     ShortcutChips(shortcuts, app.name, onOpenShortcut)
                 }
-                val actions = buildList {
-                    if (isFavorite) {
-                        add(NewtAction("Unfavorite", onToggleFavorite, Icons.Filled.Star, hint = "Stays in All apps"))
-                    } else {
-                        add(NewtAction("Favorite", onToggleFavorite, Icons.Filled.Star, hint = "On your home screen"))
-                    }
-                    add(
-                        NewtAction(
-                            "Move to folder", { page = AppMenuPage.PICK_FOLDER }, FolderShape,
-                            hint = currentFolder?.let { "Now in ${folderLabel(it)}" },
-                        ),
-                    )
-                    if (isFavorite && canMoveUp) add(NewtAction("Move up", { onMove(-1) }, Icons.Filled.KeyboardArrowUp))
-                    if (isFavorite && canMoveDown) add(NewtAction("Move down", { onMove(1) }, Icons.Filled.KeyboardArrowDown))
-                    add(
-                        NewtAction(
-                            "Search words", { page = AppMenuPage.WORDS }, Icons.Filled.Search,
-                            hint = if (words.isEmpty()) "Like \"bank\"" else words.joinToString(", "),
-                        ),
-                    )
-                    if (isHidden) {
-                        add(NewtAction("Show", onToggleHidden, Icons.Filled.Check, hint = "Back in All apps"))
-                    } else {
-                        add(NewtAction("Hide", onToggleHidden, Icons.Filled.Close, hint = "Search still finds it"))
-                    }
+                // A plain list of choices, like any Android menu: an icon, a word, a line saying
+                // what it does. ✕ at the top closes it, as do back, swiping down and tapping outside.
+                if (isFavorite) {
+                    MenuOption("Unfavorite", "Stays in All apps", onToggleFavorite, icon = Icons.Filled.Star)
+                } else {
+                    MenuOption("Favorite", "On your home screen", onToggleFavorite, icon = Icons.Filled.Star)
                 }
-                NewtActionGrid(actions, modifier = Modifier.padding(vertical = 8.dp))
-                // Removing is the one thing that can't be undone here: red, and apart from the grid.
+                if (isFavorite && canMoveUp) MenuOption("Move up", "Earlier in your favorites", { onMove(-1) }, icon = Icons.Filled.KeyboardArrowUp)
+                if (isFavorite && canMoveDown) MenuOption("Move down", "Later in your favorites", { onMove(1) }, icon = Icons.Filled.KeyboardArrowDown)
+                MenuOption(
+                    "Move to folder",
+                    currentFolder?.let { "Now in ${folderLabel(it)}" } ?: "Not in a folder",
+                    { page = AppMenuPage.PICK_FOLDER },
+                    icon = FolderShape,
+                )
+                MenuOption(
+                    "Search words",
+                    if (words.isEmpty()) "Like \"bank\"" else words.joinToString(", "),
+                    { page = AppMenuPage.WORDS },
+                    icon = Icons.Filled.Search,
+                )
+                if (isHidden) {
+                    MenuOption("Show", "Back in All apps", onToggleHidden, icon = Icons.Filled.Check)
+                } else {
+                    MenuOption("Hide", "Search still finds it", onToggleHidden, icon = EyeOff)
+                }
                 val from = app.from
                 val url = app.url
-                if (url != null || from != null) {
-                    NewtPrimaryButton(
-                        if (url != null) "Remove website" else "Remove shortcut",
-                        onClick = onRemoveShortcut,
-                        icon = Icons.Filled.Delete,
-                        tone = NewtTone.Danger,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                if (url == null) {
+                    MenuOption(
+                        if (from != null) "$from info" else "App info",
+                        "Android's page for it",
+                        onAppInfo,
+                        icon = Icons.Filled.Info,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min).padding(top = 4.dp)) {
-                    if (url == null) {
-                        NewtButton(
-                            if (from != null) "$from info" else "App info",
-                            onClick = onAppInfo,
-                            icon = Icons.Filled.Info,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                    NewtButton("Cancel", onClick = onDismiss, modifier = Modifier.weight(1f).fillMaxHeight())
+                // Removing can't be undone here: red, and last.
+                if (url != null || from != null) {
+                    MenuOption(
+                        if (url != null) "Remove website" else "Remove shortcut",
+                        if (url != null) "Takes it off this phone's lists" else "Takes it off your home screen",
+                        onRemoveShortcut,
+                        danger = true,
+                        icon = Icons.Filled.Delete,
+                    )
                 }
             }
             AppMenuPage.WORDS -> WordsField(
@@ -377,6 +383,7 @@ fun FolderMenu(
             Spacer(Modifier.width(12.dp))
             SheetTitle(folderLabel(name))
         },
+        closeX = page == FolderMenuPage.MAIN,
     ) {
         when (page) {
             FolderMenuPage.MAIN -> {
@@ -384,7 +391,6 @@ fun FolderMenu(
                 if (canMoveUp) MenuOption("Move up", "Higher in your folders", { onMove(-1) }, icon = Icons.Filled.KeyboardArrowUp)
                 if (canMoveDown) MenuOption("Move down", "Lower in your folders", { onMove(1) }, icon = Icons.Filled.KeyboardArrowDown)
                 MenuOption("Delete folder", "Its apps stay in All apps", { page = FolderMenuPage.DELETE }, icon = Icons.Filled.Delete)
-                SheetButton("Cancel", onDismiss)
             }
             FolderMenuPage.RENAME -> NameField(
                 label = "Folder's new name",
@@ -612,7 +618,7 @@ private fun MenuOption(
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1374,4 +1380,26 @@ fun HideEventsSheet(onHide: () -> Unit, onKeep: () -> Unit) {
         )
         SheetButton("Keep them", onKeep)
     }
+}
+
+/** Hide: an eye crossed out (Material's "visibility off"), so it never looks like ✕ close. */
+private val EyeOff: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "EyeOff",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).addPath(
+        pathData = addPathNodes(
+            "M12,7c2.76,0 5,2.24 5,5 0,0.65 -0.13,1.26 -0.36,1.83l2.92,2.92c1.51,-1.26 2.7,-2.89 3.43,-4.75 " +
+                "-1.73,-4.39 -6,-7.5 -11,-7.5 -1.4,0 -2.74,0.25 -3.98,0.7l2.16,2.16C10.74,7.13 11.35,7 12,7z" +
+                "M2,4.27l2.28,2.28 0.46,0.46C3.08,8.3 1.78,10.02 1,12c1.73,4.39 6,7.5 11,7.5 1.55,0 3.03,-0.3 " +
+                "4.38,-0.84l0.42,0.42L19.73,22 21,20.73 3.27,3 2,4.27z" +
+                "M7.53,9.8l1.55,1.55c-0.05,0.21 -0.08,0.43 -0.08,0.65 0,1.66 1.34,3 3,3 0.22,0 0.44,-0.03 " +
+                "0.65,-0.08l1.55,1.55c-0.67,0.33 -1.41,0.53 -2.2,0.53 -2.76,0 -5,-2.24 -5,-5 0,-0.79 0.2,-1.53 0.53,-2.2z" +
+                "M11.84,9.02l3.15,3.15 0.02,-0.16c0,-1.66 -1.34,-3 -3,-3l-0.17,0.01z",
+        ),
+        fill = SolidColor(Color.Black),
+    ).build()
 }

@@ -76,6 +76,13 @@ class HomeStore(context: Context) {
         prefs.edit().putBoolean(SHOW_BUTTONS, show).apply()
     }
 
+    /** Whether the folder tip ("press and hold a folder…") was acted on or closed. */
+    fun folderTipDone(): Boolean = prefs.getBoolean(FOLDER_TIP_DONE, false)
+
+    fun setFolderTipDone() {
+        prefs.edit().putBoolean(FOLDER_TIP_DONE, true).apply()
+    }
+
     /** A home screen switch ([HomeSwitch]), starting as [HomeSwitch.defaultOn]. */
     fun switch(what: HomeSwitch): Boolean = prefs.getBoolean(SWITCH + what.name, what.defaultOn)
 
@@ -102,6 +109,7 @@ class HomeStore(context: Context) {
         const val WEBSITES = "websites"
         const val LOOK = "look"
         const val SHOW_BUTTONS = "show_buttons"
+        const val FOLDER_TIP_DONE = "folder_tip_done"
         const val USES = "uses:"
         const val SWITCH = "switch:"
     }

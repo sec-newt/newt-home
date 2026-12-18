@@ -71,6 +71,9 @@ fun HomeRoute(
     animateBoot: Boolean,
     status: DeviceStatus,
     showButtons: Boolean = true,
+    /** The one-time tip under the folders; [onFolderTipDone] puts it away for good. */
+    folderTip: Boolean = false,
+    onFolderTipDone: () -> Unit = {},
     switches: Map<HomeSwitch, Boolean> = emptyMap(),
     onOpen: (LauncherApp) -> Unit,
     onFavoritesChange: (List<String>) -> Unit,
@@ -492,6 +495,8 @@ fun HomeRoute(
             onHoldFolder = { name ->
                 closeSheets()
                 folderMenuFor = name
+                // They've found the folder menu: the tip has done its job.
+                onFolderTipDone()
             },
             onNewFolder = {
                 closeSheets()
@@ -504,6 +509,8 @@ fun HomeRoute(
             status = if (isOn(HomeSwitch.VPN)) status else status.copy(vpn = false),
             timeInBar = isOn(HomeSwitch.BAR_TIME),
             showButtons = showButtons,
+            folderTip = folderTip,
+            onFolderTipDone = onFolderTipDone,
             onClock = onClock,
             // With events on, the date opens the day's list (which has "Open calendar").
             onDate = {

@@ -52,7 +52,14 @@ import kotlin.random.Random
  * status (like tapping the status line). It blinks now and then, unless animations are off.
  */
 @Composable
-fun NewtBuddy(mood: NewtMood, animate: Boolean, onTap: () -> Unit, modifier: Modifier = Modifier) {
+fun NewtBuddy(
+    mood: NewtMood,
+    animate: Boolean,
+    onTap: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** False when another line on screen already says it (the weather): say it once. */
+    showCaption: Boolean = true,
+) {
     var blink by remember { mutableStateOf(false) }
     if (animate && mood != NewtMood.SLEEPING) {
         LaunchedEffect(mood) {
@@ -94,7 +101,7 @@ fun NewtBuddy(mood: NewtMood, animate: Boolean, onTap: () -> Unit, modifier: Mod
                 if (mood != NewtMood.PLAIN) drawBadge(mood, badge, badgeFill)
             }
         }
-        if (mood.caption.isNotEmpty()) {
+        if (showCaption && mood.caption.isNotEmpty()) {
             Text(
                 mood.caption,
                 fontFamily = NewtFonts.Body,

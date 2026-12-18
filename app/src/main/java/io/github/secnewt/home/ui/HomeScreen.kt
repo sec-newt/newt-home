@@ -88,8 +88,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -266,6 +269,8 @@ fun HomeScreen(
     headsUp: String? = null,
     onHearWeather: () -> Unit = {},
     showButtons: Boolean = true,
+    folderTip: Boolean = false,
+    onFolderTipDone: () -> Unit = {},
     newtMood: NewtMood? = null,
     bigTiles: Boolean = false,
     scene: SkyTone? = null,
@@ -304,6 +309,7 @@ fun HomeScreen(
                         FoldersPage(
                             folders, openFolder, onOpen, onHold, onToggleFolder, onHoldFolder, onNewFolder,
                             view, query, opening, onQueryChange, onSubmit, onVoice, folderOf, isHidden, showButtons, onPerson,
+                            folderTip, onFolderTipDone,
                         ) {
                             onScreen(Screen.HOME)
                         }
@@ -421,7 +427,12 @@ private fun HomePage(
                                 dateLabel = if (agenda is Agenda.Today) "Today's events" else "Open Calendar",
                                 onDateHold = onDateHold,
                                 weather = weather?.let { w -> { WeatherLine(w, onWeather, onHearWeather) } },
-                                newt = newtMood?.let { mood -> { NewtBuddy(mood, animateBoot, onStatusTap) } },
+                                newt = newtMood?.let { mood ->
+                                    {
+                                        // Say it once: the weather line already names sunny, rain or snow.
+                                        NewtBuddy(mood, animateBoot, onStatusTap, showCaption = !(weather != null && mood.fromWeather))
+                                    }
+                                },
                             )
                             weather?.let { WarningLine(it, onWeather) }
                             if (weather != null && headsUp != null) HeadsUpLine(headsUp, onWeather)
@@ -433,8 +444,22 @@ private fun HomePage(
             when (view) {
                 HomeView.Favorites -> {
                     item {
-                        Box(Modifier.padding(top = if (sky != null) 10.dp else 0.dp).then(card)) {
-                            PromptLine("ls favs", short = true, title = "Favorites")
+                        if (clean) {
+                            // The only list on home needs no title on screen; TalkBack still
+                            // finds it as a heading in the gap above the tiles.
+                            Spacer(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(12.dp)
+                                    .semantics {
+                                        heading()
+                                        contentDescription = "Favorites"
+                                    },
+                            )
+                        } else {
+                            Box(Modifier.padding(top = if (sky != null) 10.dp else 0.dp).then(card)) {
+                                PromptLine("ls favs", short = true, title = "Favorites")
+                            }
                         }
                     }
                     if (favorites.isEmpty()) {
@@ -563,6 +588,8 @@ private fun FoldersPage(
     isHidden: (LauncherApp) -> Boolean,
     showButtons: Boolean,
     onPerson: (PersonAction) -> Unit,
+    folderTip: Boolean,
+    onFolderTipDone: () -> Unit,
     onHome: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -594,7 +621,8 @@ private fun FoldersPage(
                 }
             }
             item { NewFolderRow(onNewFolder) }
-            item { Hint("# press and hold a folder to rename, move or delete it") }
+            // Explained once: gone after the first hold, the ⋮, or ✕.
+            if (folderTip) item(key = "folder tip") { ClosableHint("# press and hold a folder to rename, move or delete it", onFolderTipDone) }
         }
         if (showButtons && view !is HomeView.Results) NavRow { NavButton("Home →", "Home", Modifier.weight(1f), onHome) }
         Prompt(query, onQueryChange, onSubmit, onVoice)
@@ -633,8 +661,19 @@ private fun AppsPage(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        if (!cleanLook()) GadgetBackground()
+        val clean = cleanLook()
+        if (!clean) GadgetBackground()
         Column(Modifier.fillMaxSize()) {
+            // The clean look gets an ordinary top bar: ← home, the title, and Letters (or A–Z).
+            if (clean) {
+                AppsTopBar(onHome) {
+                    when {
+                        gridOpen -> TopBarText("A–Z", "Back to all apps") { gridOpen = false }
+                        only != null -> TopBarText("A–Z", "Show all apps") { only = null }
+                        groups.size > 1 -> TopBarText("Letters", "Letter grid") { gridOpen = true }
+                    }
+                }
+            }
             if (gridOpen) {
                 LetterGrid(
                     groups.map { it.letter to it.items.size },
@@ -668,7 +707,8 @@ private fun AppsPage(
                         .nestedScroll(pullDown.connection),
                     contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 ) {
-                    item { PromptLine("ls", title = "All apps") }
+                    // The clean look's top bar already says "All apps".
+                    item { PromptLine("ls", title = if (clean) null else "All apps") }
                     for (group in groups) {
                         item(key = "letter:${group.letter}") { LetterHeader(group.letter) { gridOpen = true } }
                         items(group.items, key = { it.key }) { app -> AppRow(app, onOpen = onOpen, onHold = onHold) }
@@ -699,15 +739,81 @@ private fun AppsPage(
                     LetterStrip(groups.map { it.letter }) { i -> scope.launch { list.scrollToItem(groups[i].index) } }
                 }
             }
-            NavRow {
-                NavButton("↓ Home", "Home", Modifier.weight(1f), onHome)
-                when {
-                    gridOpen -> NavButton("All A–Z", "Back to all apps", Modifier.weight(1f)) { gridOpen = false }
-                    only != null -> NavButton("All A–Z", "Show all apps", Modifier.weight(1f)) { only = null }
-                    groups.size > 1 -> NavButton("Letters", "Letter grid", Modifier.weight(1f)) { gridOpen = true }
+            if (!clean) {
+                NavRow {
+                    NavButton("↓ Home", "Home", Modifier.weight(1f), onHome)
+                    when {
+                        gridOpen -> NavButton("All A–Z", "Back to all apps", Modifier.weight(1f)) { gridOpen = false }
+                        only != null -> NavButton("All A–Z", "Show all apps", Modifier.weight(1f)) { only = null }
+                        groups.size > 1 -> NavButton("Letters", "Letter grid", Modifier.weight(1f)) { gridOpen = true }
+                    }
                 }
             }
         }
+    }
+}
+
+/** ← home, "All apps", and one action on the right ([action]): the clean look's top bar. */
+@Composable
+private fun AppsTopBar(onHome: () -> Unit, action: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(onClickLabel = "Back to home", onClick = onHome)
+                .semantics { contentDescription = "Back to home" },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+        Text(
+            "All apps",
+            fontFamily = NewtFonts.Display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 4.dp)
+                .semantics { heading() },
+        )
+        action()
+    }
+}
+
+/** A word-button in a top bar: no box, 56dp tall, the primary color. */
+@Composable
+private fun TopBarText(label: String, spoken: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .heightIn(min = 56.dp)
+            .widthIn(min = 56.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = spoken }
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            fontFamily = NewtFonts.Body,
+            fontWeight = FontWeight.Bold,
+            fontSize = 19.sp,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.clearAndSetSemantics { },
+        )
     }
 }
 
@@ -955,12 +1061,17 @@ private fun NavButton(label: String, spoken: String, modifier: Modifier = Modifi
     Box(
         modifier
             .heightIn(min = if (clean) 56.dp else 52.dp)
-            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
-            .clip(shape)
-            .background(if (clean) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surfaceContainerLow)
             .then(
-                if (clean) Modifier.border(neonOutline(), shape)
-                else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+                // The clean look's are plain text buttons, no box: lighter, and still 56dp to tap.
+                if (clean) {
+                    Modifier.clip(shape)
+                } else {
+                    Modifier
+                        .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                },
             )
             .clickable(interactionSource = interactions, indication = LocalIndication.current, onClick = onClick)
             .semantics { contentDescription = spoken },
@@ -1404,6 +1515,24 @@ private fun Hint(text: String, top: Dp = 12.dp) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = top, start = 4.dp),
     )
+}
+
+/** A [Hint] with ✕, for a tip that only needs saying once. */
+@Composable
+private fun ClosableHint(text: String, onClose: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { Hint(text, top = 0.dp) }
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(onClickLabel = "Close tip", onClick = onClose)
+                .semantics { contentDescription = "Close tip" },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+        }
+    }
 }
 
 /**
@@ -2097,6 +2226,7 @@ private fun FolderRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clearAndSetSemantics { },
             )
+            if (open) FolderOptionsButton(folder.name, onHold)
             return@Row
         }
         Text(
@@ -2116,6 +2246,31 @@ private fun FolderRow(
             fontWeight = FontWeight.Bold,
             fontSize = 16.sp,
             color = color,
+            modifier = Modifier.weight(1f),
+        )
+        if (open) FolderOptionsButton(folder.name, onHold)
+    }
+}
+
+/**
+ * ⋮ on the open folder: the same rename, move and delete menu as pressing and holding it,
+ * so holding is a shortcut and never the only way.
+ */
+@Composable
+private fun FolderOptionsButton(name: String, onOptions: (String) -> Unit) {
+    Box(
+        Modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClickLabel = "Options for $name") { onOptions(name) }
+            .semantics { contentDescription = "Options for $name" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Filled.MoreVert,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(28.dp),
         )
     }
 }

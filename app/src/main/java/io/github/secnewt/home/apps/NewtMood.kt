@@ -21,6 +21,12 @@ enum class NewtMood(val caption: String) {
     PLAIN(""),
     ;
 
+    /**
+     * The weather line (and its warning or heads-up line) already says this, so on the home
+     * screen the newt shows only its badge, not the word. TalkBack still reads the word.
+     */
+    val fromWeather: Boolean get() = this in setOf(STORM, RAIN, RAIN_SOON, SNOW, SUNNY)
+
     companion object {
         /** [hour] 0–23 and [dayOfWeek] as [Calendar.DAY_OF_WEEK], local time. */
         fun of(
