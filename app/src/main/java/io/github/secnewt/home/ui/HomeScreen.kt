@@ -146,6 +146,7 @@ import androidx.compose.ui.res.painterResource
 import io.github.secnewt.ui.NewtWeather
 import io.github.secnewt.home.apps.WeatherNow
 import io.github.secnewt.home.apps.WeatherText
+import androidx.compose.ui.semantics.Role
 
 /** A folder as the tree shows it: its name and its apps, A–Z. */
 @Immutable
@@ -429,8 +430,12 @@ private fun HomePage(
                                 weather = weather?.let { w -> { WeatherLine(w, onWeather, onHearWeather) } },
                                 newt = newtMood?.let { mood ->
                                     {
-                                        // Say it once: the weather line already names sunny, rain or snow.
-                                        NewtBuddy(mood, animateBoot, onStatusTap, showCaption = !(weather != null && mood.fromWeather))
+                                        // Say it once: a warning or heads-up line below already says it in words.
+                                        val said = mood.saidElsewhere(
+                                            warningShown = weather != null && WeatherText.warning(weather) != null,
+                                            headsUpShown = weather != null && headsUp != null,
+                                        )
+                                        NewtBuddy(mood, animateBoot, onStatusTap, showCaption = !said)
                                     }
                                 },
                             )
@@ -509,8 +514,8 @@ private fun HomePage(
         }
         if (showButtons && !typing) {
             NavRow {
-                NavButton("← Folders", "Folders", Modifier.weight(1f)) { onScreen(Screen.FOLDERS) }
-                NavButton("All apps ↑", "All apps", Modifier.weight(1f)) { onScreen(Screen.APPS) }
+                NavButton("← Folders", "Folders", Modifier.weight(1f), boxed = false) { onScreen(Screen.FOLDERS) }
+                NavButton("All apps ↑", "All apps", Modifier.weight(1f), boxed = false) { onScreen(Screen.APPS) }
             }
         }
         Prompt(query, onQueryChange, onSubmit, onVoice)
@@ -624,7 +629,7 @@ private fun FoldersPage(
             // Explained once: gone after the first hold, the ⋮, or ✕.
             if (folderTip) item(key = "folder tip") { ClosableHint("# press and hold a folder to rename, move or delete it", onFolderTipDone) }
         }
-        if (showButtons && view !is HomeView.Results) NavRow { NavButton("Home →", "Home", Modifier.weight(1f), onHome) }
+        if (showButtons && view !is HomeView.Results) NavRow { NavButton("Home →", "Home", Modifier.weight(1f), boxed = false, onClick = onHome) }
         Prompt(query, onQueryChange, onSubmit, onVoice)
     }
 }
@@ -741,7 +746,7 @@ private fun AppsPage(
             }
             if (!clean) {
                 NavRow {
-                    NavButton("↓ Home", "Home", Modifier.weight(1f), onHome)
+                    NavButton("↓ Home", "Home", Modifier.weight(1f), onClick = onHome)
                     when {
                         gridOpen -> NavButton("All A–Z", "Back to all apps", Modifier.weight(1f)) { gridOpen = false }
                         only != null -> NavButton("All A–Z", "Show all apps", Modifier.weight(1f)) { only = null }
@@ -766,7 +771,7 @@ private fun AppsTopBar(onHome: () -> Unit, action: @Composable RowScope.() -> Un
             Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .clickable(onClickLabel = "Back to home", onClick = onHome)
+                .clickable(onClickLabel = "Back to home", role = Role.Button, onClick = onHome)
                 .semantics { contentDescription = "Back to home" },
             contentAlignment = Alignment.Center,
         ) {
@@ -801,7 +806,7 @@ private fun TopBarText(label: String, spoken: String, onClick: () -> Unit) {
             .heightIn(min = 56.dp)
             .widthIn(min = 56.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = spoken }
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
@@ -1054,7 +1059,14 @@ private fun NavRow(content: @Composable RowScope.() -> Unit) {
 
 /** A screen switch with words, so swiping is never the only way. [spoken] drops the arrows. */
 @Composable
-private fun NavButton(label: String, spoken: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun NavButton(
+    label: String,
+    spoken: String,
+    modifier: Modifier = Modifier,
+    /** False for the clean look's screen switches (Folders, All apps, Home): words, no box. */
+    boxed: Boolean = true,
+    onClick: () -> Unit,
+) {
     val clean = cleanLook()
     val shape = RoundedCornerShape(if (clean) 14.dp else 12.dp)
     val interactions = remember { MutableInteractionSource() }
@@ -1062,11 +1074,15 @@ private fun NavButton(label: String, spoken: String, modifier: Modifier = Modifi
         modifier
             .heightIn(min = if (clean) 56.dp else 52.dp)
             .then(
-                // The clean look's are plain text buttons, no box: lighter, and still 56dp to tap.
-                if (clean) {
-                    Modifier.clip(shape)
-                } else {
-                    Modifier
+                when {
+                    // The clean look's screen switches are plain words, no box: lighter, still 56dp.
+                    clean && !boxed -> Modifier.clip(shape)
+                    clean -> Modifier
+                        .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.background)
+                        .border(neonOutline(), shape)
+                    else -> Modifier
                         .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
                         .clip(shape)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
@@ -1526,7 +1542,7 @@ private fun ClosableHint(text: String, onClose: () -> Unit) {
             Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .clickable(onClickLabel = "Close tip", onClick = onClose)
+                .clickable(onClickLabel = "Close tip", role = Role.Button, onClick = onClose)
                 .semantics { contentDescription = "Close tip" },
             contentAlignment = Alignment.Center,
         ) {
@@ -2262,7 +2278,7 @@ private fun FolderOptionsButton(name: String, onOptions: (String) -> Unit) {
         Modifier
             .size(56.dp)
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClickLabel = "Options for $name") { onOptions(name) }
+            .clickable(onClickLabel = "Options for $name", role = Role.Button) { onOptions(name) }
             .semantics { contentDescription = "Options for $name" },
         contentAlignment = Alignment.Center,
     ) {

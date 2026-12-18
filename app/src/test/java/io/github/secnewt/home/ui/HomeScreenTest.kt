@@ -1647,22 +1647,26 @@ class HomeScreenTest {
     }
 
     @Test
-    fun theNewtSaysTheWeatherOnce() {
+    fun theNewtSaysRainSoonOnce() {
         composeRule.setContent {
-            HomeTheme(darkTheme = true) { Clean { Home(weather = sunny, newtMood = NewtMood.SUNNY) } }
+            HomeTheme(darkTheme = true) {
+                Clean { Home(weather = sunny, headsUp = "Rain likely around 4 PM", newtMood = NewtMood.RAIN_SOON) }
+            }
         }
-        // The weather line already shows it's sunny: no word under the newt, but TalkBack still hears it.
-        composeRule.onNodeWithText("sunny", useUnmergedTree = true).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Newt: sunny").assertExists()
+        // The heads-up line already says it in words: no word under the newt, but TalkBack still hears it.
+        composeRule.onNodeWithText("rain soon", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Newt: rain soon").assertExists()
     }
 
     @Test
-    fun theNewtKeepsWordsOnlyItSays() {
+    fun theNewtKeepsWordsTheWeatherIconDoesntSay() {
         composeRule.setContent {
-            HomeTheme(darkTheme = true) { Clean { Home(weather = sunny, newtMood = NewtMood.CHARGING) } }
+            HomeTheme(darkTheme = true) { Clean { Home(weather = sunny, newtMood = NewtMood.SUNNY) } }
         }
-        composeRule.onNodeWithText("charging", useUnmergedTree = true).assertExists()
+        // The weather line is only an icon and numbers, so "sunny" stays in words.
+        composeRule.onNodeWithText("sunny", useUnmergedTree = true).assertExists()
     }
+
 
     @Test
     fun cleanAllAppsHasATopBar() {

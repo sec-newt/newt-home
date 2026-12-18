@@ -22,10 +22,15 @@ enum class NewtMood(val caption: String) {
     ;
 
     /**
-     * The weather line (and its warning or heads-up line) already says this, so on the home
-     * screen the newt shows only its badge, not the word. TalkBack still reads the word.
+     * Whether another line on the home screen already says this in words, so the newt can show
+     * just its badge: the warning line for a storm warning, the heads-up line for rain soon.
+     * (The weather line itself is only an icon and numbers, so sunny, rain and snow keep their word.)
      */
-    val fromWeather: Boolean get() = this in setOf(STORM, RAIN, RAIN_SOON, SNOW, SUNNY)
+    fun saidElsewhere(warningShown: Boolean, headsUpShown: Boolean): Boolean = when (this) {
+        STORM -> warningShown
+        RAIN_SOON -> headsUpShown
+        else -> false
+    }
 
     companion object {
         /** [hour] 0–23 and [dayOfWeek] as [Calendar.DAY_OF_WEEK], local time. */

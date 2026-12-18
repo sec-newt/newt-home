@@ -47,7 +47,7 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   the sky's colors, with a small badge and a word for what's going on: `storm warning`,
   `battery low` (it droops), `charging`, `rain` or `rain soon`, `snow`, `Lord's day` (Sunday
   morning), `sleeping` (late at night, eyes closed) or `sunny`. With nothing to say it's just
-  the newt. When the weather line next to it already says it (sunny, rain, snow, a storm), the
+  the newt. When a line below already says it in words (a storm warning, or rain coming), the
   newt keeps just its badge and skips the word, so it isn't said twice; TalkBack still reads it.
   It blinks now and then unless animations are off. Tap it for the phone's status.
   `pet off` hides it.
@@ -83,7 +83,7 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   **All apps**, without boxes, and the favorites have no title over them.) If you'd rather swipe, `buttons off` hides them (or use the
   button at the end of `help`); `buttons on` brings them back. Back and Home return to
   the home screen.
-- **Favorites.** Press and hold any app and choose **Add to favorites**. In the same
+- **Favorites.** Press and hold any app and choose **Favorite**. In the same
   menu, **Move up** and **Move down** change their order.
 - **Folders.** Tap a folder to open it in place; the one you opened last stays open.
   Press and hold an app and choose **Move to folder** (or make a new one there).
@@ -101,10 +101,10 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
 - **The press-and-hold menu** is a plain list: each choice has an icon, a word and a line
   saying what it does. **✕** at the top closes it, as do back, swiping it down and tapping
   outside it.
-- **Hide apps.** Press and hold an app and choose **Hide from lists**. It leaves All apps
+- **Hide apps.** Press and hold an app and choose **Hide**. It leaves All apps
   and folders, but search still finds it, and it's tucked under **▸ hidden apps** at the
-  end of All apps. **Show in lists** puts it back.
-- **Search words.** Press and hold an app and choose **Add search words**, like `bank` or
+  end of All apps. **Show** puts it back.
+- **Search words.** Press and hold an app and choose **Search words**, like `bank` or
   `email`, so typing one finds it even when you can't remember its name. Results say
   "your word: bank" so you know why it showed up.
 - **People.** Type `people on` (or use the **People in search** switch at the end of

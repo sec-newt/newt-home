@@ -178,7 +178,7 @@ private fun MenuSheet(
                         Modifier
                             .size(56.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .clickable(onClickLabel = "Close menu", onClick = onDismiss)
+                            .clickable(onClickLabel = "Close menu", role = Role.Button, onClick = onDismiss)
                             .semantics { contentDescription = "Close menu" },
                         contentAlignment = Alignment.Center,
                     ) {
