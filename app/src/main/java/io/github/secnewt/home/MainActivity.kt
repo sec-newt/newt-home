@@ -121,6 +121,9 @@ class MainActivity : ComponentActivity() {
     /** The Folders and All apps buttons; `buttons off` hides them for people who swipe. */
     private var showButtons by mutableStateOf(true)
 
+    /** The folder tip shows until a folder is held, or the tip is closed. */
+    private var folderTip by mutableStateOf(false)
+
     /** Sky colors, the newt and big tiles: `sky off`, `pet off`, `tiles big`, or the switches in `help`. */
     private var switches by mutableStateOf<Map<HomeSwitch, Boolean>>(emptyMap())
 
@@ -228,6 +231,7 @@ class MainActivity : ComponentActivity() {
         websites = store.websites()
         look = HomeLook.named(store.look())
         showButtons = store.showButtons()
+        folderTip = !store.folderTipDone()
         switches = HomeSwitch.entries.associateWith { store.switch(it) }
         missedCalls = MissedCalls(this)
         unreadMessages = UnreadMessages(this)
@@ -270,6 +274,11 @@ class MainActivity : ComponentActivity() {
                         bootKey = bootKey,
                         animateBoot = animateBoot,
                         showButtons = showButtons,
+                        folderTip = folderTip,
+                        onFolderTipDone = {
+                            folderTip = false
+                            store.setFolderTipDone()
+                        },
                         switches = switches,
                         status = status.copy(flashlight = torchOn),
                         onOpen = ::open,

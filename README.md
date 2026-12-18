@@ -47,7 +47,9 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
   the sky's colors, with a small badge and a word for what's going on: `storm warning`,
   `battery low` (it droops), `charging`, `rain` or `rain soon`, `snow`, `Lord's day` (Sunday
   morning), `sleeping` (late at night, eyes closed) or `sunny`. With nothing to say it's just
-  the newt. It blinks now and then unless animations are off. Tap it for the phone's status.
+  the newt. When a line below already says it in words (a storm warning, or rain coming), the
+  newt keeps just its badge and skips the word, so it isn't said twice; TalkBack still reads it.
+  It blinks now and then unless animations are off. Tap it for the phone's status.
   `pet off` hides it.
 - **Small tiles (clean look).** Favorites show the icon beside the name, so eight fit with
   room to spare; the date and weather share a line. `tiles big` brings back the tall tiles.
@@ -77,25 +79,32 @@ same [house style](https://github.com/sec-newt/newt-phone/blob/main/NEWT_STYLE.m
 - **Three screens.** Home has the time, date and favorites (`~$ ls favs`). Swipe right
   for folders (`~$ tree`), or swipe up past the end of the list for all apps (`~$ ls`).
   The **← Folders** and **All apps ↑** buttons above the prompt do the same, so
-  swiping is never required. If you'd rather swipe, `buttons off` hides them (or use the
+  swiping is never required. (In the clean look they're plain words, **Folders** and
+  **All apps**, without boxes, and the favorites have no title over them.) If you'd rather swipe, `buttons off` hides them (or use the
   button at the end of `help`); `buttons on` brings them back. Back and Home return to
   the home screen.
-- **Favorites.** Press and hold any app and choose **Add to favorites**. In the same
+- **Favorites.** Press and hold any app and choose **Favorite**. In the same
   menu, **Move up** and **Move down** change their order.
 - **Folders.** Tap a folder to open it in place; the one you opened last stays open.
   Press and hold an app and choose **Move to folder** (or make a new one there).
-  Press and hold a folder to rename, move or delete it; deleting a folder never
-  removes its apps. It starts with AI, Blind tools, Games and Productivity.
+  Press and hold a folder to rename, move or delete it, or tap **⋮** on the open folder;
+  deleting a folder never removes its apps. A tip under the folders says this until you've
+  used it once or closed it with ✕. It starts with AI, Blind tools, Games and Productivity.
 - **All apps.** Tap **All apps ↑**, swipe up, or type `ls` at the prompt. Swipe down
-  from the top of the list (or use back) to go home again. The **letter
+  from the top of the list (or use back) to go home again. In the clean look a bar at the top
+  has **←** (back home), the title, and **Letters**. The **letter
   strip** down the right side jumps to a letter: touch it, or slide your thumb along it,
   and the letter shows big in the middle of the screen while the list follows. Or tap
   **Letters** (or any letter heading) for the **letter grid**: big buttons for each
-  letter. Tap **S** and only the S apps are listed, with nothing to scroll.
-- **Hide apps.** Press and hold an app and choose **Hide from lists**. It leaves All apps
+  letter. Tap **S** and only the S apps are listed, with nothing to scroll; **A–Z** goes back
+  to the whole list.
+- **The press-and-hold menu** is a plain list: each choice has an icon, a word and a line
+  saying what it does. **✕** at the top closes it, as do back, swiping it down and tapping
+  outside it.
+- **Hide apps.** Press and hold an app and choose **Hide**. It leaves All apps
   and folders, but search still finds it, and it's tucked under **▸ hidden apps** at the
-  end of All apps. **Show in lists** puts it back.
-- **Search words.** Press and hold an app and choose **Add search words**, like `bank` or
+  end of All apps. **Show** puts it back.
+- **Search words.** Press and hold an app and choose **Search words**, like `bank` or
   `email`, so typing one finds it even when you can't remember its name. Results say
   "your word: bank" so you know why it showed up.
 - **People.** Type `people on` (or use the **People in search** switch at the end of

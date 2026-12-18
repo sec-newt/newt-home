@@ -21,6 +21,17 @@ enum class NewtMood(val caption: String) {
     PLAIN(""),
     ;
 
+    /**
+     * Whether another line on the home screen already says this in words, so the newt can show
+     * just its badge: the warning line for a storm warning, the heads-up line for rain soon.
+     * (The weather line itself is only an icon and numbers, so sunny, rain and snow keep their word.)
+     */
+    fun saidElsewhere(warningShown: Boolean, headsUpShown: Boolean): Boolean = when (this) {
+        STORM -> warningShown
+        RAIN_SOON -> headsUpShown
+        else -> false
+    }
+
     companion object {
         /** [hour] 0–23 and [dayOfWeek] as [Calendar.DAY_OF_WEEK], local time. */
         fun of(

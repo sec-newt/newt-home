@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.hasText
@@ -169,6 +170,9 @@ class HomeScreenTest {
         weather: WeatherNow? = null,
         headsUp: String? = null,
         showButtons: Boolean = true,
+        folderTip: Boolean = false,
+        onFolderTipDone: () -> Unit = {},
+        onHoldFolder: (String) -> Unit = {},
         newtMood: NewtMood? = null,
         bigTiles: Boolean = false,
         scene: SkyTone? = null,
@@ -196,7 +200,7 @@ class HomeScreenTest {
         onOpen = onOpen,
         onHold = {},
         onToggleFolder = onToggleFolder,
-        onHoldFolder = {},
+        onHoldFolder = onHoldFolder,
         onNewFolder = {},
         onClock = {},
         onDate = {},
@@ -211,6 +215,8 @@ class HomeScreenTest {
         weather = weather,
         headsUp = headsUp,
         showButtons = showButtons,
+        folderTip = folderTip,
+        onFolderTipDone = onFolderTipDone,
         newtMood = newtMood,
         bigTiles = bigTiles,
         scene = scene,
@@ -1210,8 +1216,10 @@ class HomeScreenTest {
     @Test
     fun cleanLookUsesWords() {
         composeRule.setContent { HomeTheme(darkTheme = true) { Clean { Home() } } }
-        // A heading in place of the `~$ ls favs` line, and the search field's own wording.
-        composeRule.onNodeWithText("Favorites").assertExists()
+        // No `~$ ls favs` line, and no title on screen either (it's the only list on home), but
+        // TalkBack still finds a Favorites heading. And the search field's own wording.
+        composeRule.onNodeWithText("Favorites").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Favorites").assert(isHeading())
         composeRule.onNodeWithText("Search, or type help", useUnmergedTree = true).assertExists()
     }
 
@@ -1393,7 +1401,7 @@ class HomeScreenTest {
     }
 
     @Test
-    fun holdMenuTilesAreButtonsAndOpenTheirPage() {
+    fun holdMenuRowsAreButtonsAndOpenTheirPage() {
         composeRule.setContent { HomeTheme(darkTheme = true) { AppMenu(app("Signal"), isFavorite = true, folder = null) } }
         composeRule.onNodeWithText("Unfavorite").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         composeRule.onNodeWithText("Move to folder").performClick()
@@ -1401,15 +1409,15 @@ class HomeScreenTest {
     }
 
     @Test
-    fun removingAWebsiteSitsApartFromTheGrid() {
+    fun removingAWebsiteComesLast() {
         composeRule.setContent { HomeTheme(darkTheme = true) { AppMenu(app("Bank"), isFavorite = false, folder = null) } }
         val hide = composeRule.onNodeWithText("Hide").fetchSemanticsNode().boundsInRoot
         val remove = composeRule.onNodeWithText("Remove website").fetchSemanticsNode().boundsInRoot
-        assertTrue("Remove is below the grid", remove.top >= hide.bottom)
+        assertTrue("Remove comes last", remove.top >= hide.bottom)
     }
 
     @Test
-    fun holdMenuCancelCloses() {
+    fun holdMenuCloseXCloses() {
         var closed = false
         composeRule.setContent {
             HomeTheme(darkTheme = true) {
@@ -1420,8 +1428,10 @@ class HomeScreenTest {
                 )
             }
         }
-        composeRule.onNodeWithText("Cancel").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Close menu").performClick()
         assertTrue(closed)
+        // No Cancel box any more: ✕, back, swiping down and tapping outside close it.
+        composeRule.onNodeWithText("Cancel").assertDoesNotExist()
     }
 
     @Test
@@ -1634,5 +1644,79 @@ class HomeScreenTest {
         }
         composeRule.onNodeWithContentDescription("Newt: rain soon").performClick()
         assertTrue(tapped)
+    }
+
+    @Test
+    fun theNewtSaysRainSoonOnce() {
+        composeRule.setContent {
+            HomeTheme(darkTheme = true) {
+                Clean { Home(weather = sunny, headsUp = "Rain likely around 4 PM", newtMood = NewtMood.RAIN_SOON) }
+            }
+        }
+        // The heads-up line already says it in words: no word under the newt, but TalkBack still hears it.
+        composeRule.onNodeWithText("rain soon", useUnmergedTree = true).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Newt: rain soon").assertExists()
+    }
+
+    @Test
+    fun theNewtKeepsWordsTheWeatherIconDoesntSay() {
+        composeRule.setContent {
+            HomeTheme(darkTheme = true) { Clean { Home(weather = sunny, newtMood = NewtMood.SUNNY) } }
+        }
+        // The weather line is only an icon and numbers, so "sunny" stays in words.
+        composeRule.onNodeWithText("sunny", useUnmergedTree = true).assertExists()
+    }
+
+
+    @Test
+    fun cleanAllAppsHasATopBar() {
+        var went: Screen? = null
+        composeRule.setContent {
+            HomeTheme(darkTheme = true) { Clean { Home(screen = Screen.APPS, onScreen = { went = it }) } }
+        }
+        composeRule.onNodeWithText("All apps").assert(isHeading())
+        composeRule.onNodeWithContentDescription("Letter grid").performClick()
+        composeRule.onNodeWithContentDescription("Back to all apps").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back to home").performClick()
+        assertEquals(Screen.HOME, went)
+    }
+
+    @Test
+    fun cleanAllAppsTopBarLargeText() = render("clean_all_apps_200_percent", dark = true, fontScale = 2f) {
+        Clean { Home(screen = Screen.APPS) }
+    }
+
+    @Test
+    fun theOpenFolderHasAnOptionsButton() {
+        var held: String? = null
+        composeRule.setContent {
+            HomeTheme(darkTheme = true) { Clean { Home(screen = Screen.FOLDERS, onHoldFolder = { held = it }) } }
+        }
+        // Only the open folder (Productivity) gets ⋮, so holding is never the only way in.
+        composeRule.onNodeWithContentDescription("Options for Games").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Options for Productivity").performClick()
+        assertEquals("Productivity", held)
+    }
+
+    @Test
+    fun theFolderTipShowsOnceAndCloses() {
+        var done = false
+        composeRule.setContent {
+            HomeTheme(darkTheme = true) { Clean { Home(screen = Screen.FOLDERS, folderTip = true, onFolderTipDone = { done = true }) } }
+        }
+        composeRule.onNodeWithText("Press and hold a folder to rename, move or delete it").assertExists()
+        composeRule.onNodeWithContentDescription("Close tip").performClick()
+        assertTrue(done)
+    }
+
+    @Test
+    fun theFolderTipIsGoneOnceDone() {
+        composeRule.setContent { HomeTheme(darkTheme = true) { Clean { Home(screen = Screen.FOLDERS) } } }
+        composeRule.onNodeWithText("Press and hold a folder to rename, move or delete it").assertDoesNotExist()
+    }
+
+    @Test
+    fun cleanFoldersWithTip() = render("clean_folders_tip_dark", dark = true) {
+        Clean { Home(screen = Screen.FOLDERS, folderTip = true) }
     }
 }

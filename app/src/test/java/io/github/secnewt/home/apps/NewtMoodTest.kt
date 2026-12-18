@@ -53,4 +53,15 @@ class NewtMoodTest {
     fun `every mood but plain says what it means in words`() {
         NewtMood.entries.filter { it != NewtMood.PLAIN }.forEach { assertTrue(it.name, it.caption.isNotBlank()) }
     }
+
+    @Test
+    fun onlyWordsAnotherLineSaysAreSkipped() {
+        assertEquals(true, NewtMood.STORM.saidElsewhere(warningShown = true, headsUpShown = false))
+        assertEquals(false, NewtMood.STORM.saidElsewhere(warningShown = false, headsUpShown = true))
+        assertEquals(true, NewtMood.RAIN_SOON.saidElsewhere(warningShown = false, headsUpShown = true))
+        // The weather line is an icon and numbers: these keep their word.
+        for (mood in listOf(NewtMood.SUNNY, NewtMood.RAIN, NewtMood.SNOW, NewtMood.CHARGING)) {
+            assertEquals(false, mood.saidElsewhere(warningShown = true, headsUpShown = true))
+        }
+    }
 }
