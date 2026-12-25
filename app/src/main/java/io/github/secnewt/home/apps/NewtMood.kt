@@ -17,6 +17,7 @@ enum class NewtMood(val caption: String) {
     LORDS_DAY("Lord's day"),
     SLEEPING("sleeping"),
     SUNNY("sunny"),
+
     /** Nothing to say: just the newt, no badge or caption. */
     PLAIN(""),
     ;

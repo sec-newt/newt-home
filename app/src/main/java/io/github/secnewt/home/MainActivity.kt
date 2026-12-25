@@ -1,31 +1,31 @@
 package io.github.secnewt.home
 
 import android.Manifest
+import android.app.ActivityManager
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentUris
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.pm.ShortcutInfo
 import android.database.ContentObserver
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
-import android.content.pm.LauncherApps
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.app.ActivityManager
-import android.os.Build
-import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
-import android.os.UserManager
 import android.os.UserHandle
+import android.os.UserManager
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
@@ -33,8 +33,8 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,44 +47,44 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import io.github.secnewt.home.apps.Agenda
 import io.github.secnewt.home.apps.AppRepository
+import io.github.secnewt.home.apps.AppSearch
+import io.github.secnewt.home.apps.AppShortcut
 import io.github.secnewt.home.apps.CalendarRepository
 import io.github.secnewt.home.apps.Command
 import io.github.secnewt.home.apps.Commands
 import io.github.secnewt.home.apps.ContactRepository
-import io.github.secnewt.home.apps.People
-import io.github.secnewt.home.apps.Person
-import io.github.secnewt.home.apps.PersonAction
 import io.github.secnewt.home.apps.DayEvent
-import io.github.secnewt.home.apps.AppSearch
 import io.github.secnewt.home.apps.DeviceStatus
-import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.apps.DeviceWatcher
 import io.github.secnewt.home.apps.Folder
 import io.github.secnewt.home.apps.HomeStore
+import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.apps.InstalledApp
 import io.github.secnewt.home.apps.LauncherApp
-import io.github.secnewt.home.apps.SystemInfo
+import io.github.secnewt.home.apps.MissedCalls
+import io.github.secnewt.home.apps.People
+import io.github.secnewt.home.apps.Person
+import io.github.secnewt.home.apps.PersonAction
 import io.github.secnewt.home.apps.ProfileKind
 import io.github.secnewt.home.apps.ProfileState
 import io.github.secnewt.home.apps.ProfileView
 import io.github.secnewt.home.apps.Profiles
-import io.github.secnewt.home.apps.MissedCalls
-import io.github.secnewt.home.apps.UnreadMessages
-import io.github.secnewt.home.share.LookProvider
 import io.github.secnewt.home.apps.Speaker
+import io.github.secnewt.home.apps.SystemInfo
+import io.github.secnewt.home.apps.UnreadMessages
+import io.github.secnewt.home.apps.Weather
 import io.github.secnewt.home.apps.WeatherHour
 import io.github.secnewt.home.apps.WeatherNow
-import io.github.secnewt.home.apps.Weather
-import io.github.secnewt.home.apps.AppShortcut
 import io.github.secnewt.home.apps.Website
-import java.util.UUID
-import io.github.secnewt.home.ui.HomeRoute
+import io.github.secnewt.home.share.LookProvider
 import io.github.secnewt.home.ui.HomeLook
+import io.github.secnewt.home.ui.HomeRoute
 import io.github.secnewt.home.ui.LocalHomeLook
 import io.github.secnewt.home.ui.theme.HomeTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /** The Claude app, which `ask` hands questions to. */
 private const val CLAUDE_APP = "com.anthropic.claude"
@@ -130,6 +130,7 @@ class MainActivity : ComponentActivity() {
     // "2 missed" under Phone, from Newt Phone (only the number, only for Newt-signed apps).
     private var missed by mutableStateOf<Int?>(null)
     private lateinit var missedCalls: MissedCalls
+
     // "3 unread" under Messages, from Newt Messages (only the number, only for Newt-signed apps).
     private var unread by mutableStateOf<Int?>(null)
     private lateinit var unreadMessages: UnreadMessages
@@ -139,6 +140,7 @@ class MainActivity : ComponentActivity() {
     private val missedChanges = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) = refreshMissed()
     }
+
     // The weather by the date, from Newt Weather (only for Newt-signed apps; no internet here).
     private var weatherNow by mutableStateOf<WeatherNow?>(null)
     private var weatherHours by mutableStateOf<List<WeatherHour>>(emptyList())
@@ -184,6 +186,7 @@ class MainActivity : ComponentActivity() {
     // People in search: off until you switch it on, then names and numbers in memory only.
     private var people by mutableStateOf<List<Person>>(emptyList())
     private var watchingContacts = false
+
     // True while Android's "allow access to contacts?" question is showing.
     private var askingContacts = false
     private val contactChanges = object : ContentObserver(Handler(Looper.getMainLooper())) {

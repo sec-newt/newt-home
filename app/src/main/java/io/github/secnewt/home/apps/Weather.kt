@@ -86,6 +86,7 @@ class Weather(private val context: Context) {
     companion object {
         const val NEWT_WEATHER = "io.github.secnewt.weather"
         const val PERMISSION = "$NEWT_WEATHER.permission.READ_FORECAST"
+
         // Built on first use, so the plain-Kotlin tests can use the rest without Android.
         val SUMMARY: Uri by lazy { Uri.parse("content://$NEWT_WEATHER.forecast/summary") }
         val HOURLY: Uri by lazy { Uri.parse("content://$NEWT_WEATHER.forecast/hourly") }
