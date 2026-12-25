@@ -29,11 +29,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -86,7 +86,10 @@ fun NewtBuddy(
             .clearAndSetSemantics {
                 contentDescription = spoken
                 role = Role.Button
-                onClick(label = "Phone status") { onTap(); true }
+                onClick(label = "Phone status") {
+                    onTap()
+                    true
+                }
             },
     ) {
         Canvas(Modifier.size(84.dp)) {
@@ -136,6 +139,7 @@ private const val TOES = "M21.6,25.7 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z M23.7,22.6
     "M29.2,62.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z M63.9,59.3 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z " +
     "M61.8,62.4 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z M58.8,62.5 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z"
 private const val LEGS = "M40,33 Q32,32 27,26 M52,33 Q60,32 65,26 M40.5,50 Q33,52 29.5,59 M51.5,50 Q59,52 62.5,59"
+
 /** Tired: the legs hang down instead of reaching out. */
 private const val LEGS_DROOP = "M40,33 Q33,36 30,42 M52,33 Q59,36 62,42 M40.5,50 Q34,55 33,62 M51.5,50 Q58,55 59,62"
 private const val EYES_CLOSED = "M39.5,17.5 Q41.5,19.5 43.5,17.5 M48.5,17.5 Q50.5,19.5 52.5,17.5"

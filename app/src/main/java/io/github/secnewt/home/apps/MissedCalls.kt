@@ -26,6 +26,7 @@ class MissedCalls(private val context: Context) {
     companion object {
         const val NEWT_PHONE = "io.github.secnewt.dialer"
         const val PERMISSION = "$NEWT_PHONE.permission.MISSED_CALL_COUNT"
+
         // Built on first use, so the plain-Kotlin tests can use the rest without Android.
         val URI: Uri by lazy { Uri.parse("content://$NEWT_PHONE.missedcalls/count") }
 

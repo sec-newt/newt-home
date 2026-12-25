@@ -1,42 +1,42 @@
 package io.github.secnewt.home.ui
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
-import io.github.secnewt.home.apps.WeatherHour
-import io.github.secnewt.home.apps.WeatherNow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performScrollToNode
-import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
-import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
-import org.hamcrest.Description
-import org.hamcrest.TypeSafeMatcher
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -44,34 +44,34 @@ import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.checkRoboAccessibility
+import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
+import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
 import io.github.secnewt.home.apps.Agenda
 import io.github.secnewt.home.apps.AppSearch
-import io.github.secnewt.home.apps.PhoneNumber
-import io.github.secnewt.home.apps.People
-import io.github.secnewt.home.apps.PersonAction
-import io.github.secnewt.home.apps.Person
 import io.github.secnewt.home.apps.AppShortcut
 import io.github.secnewt.home.apps.Commands
-import io.github.secnewt.home.apps.DayEvent
 import io.github.secnewt.home.apps.Connection
+import io.github.secnewt.home.apps.DayEvent
 import io.github.secnewt.home.apps.DeviceStatus
 import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.apps.LauncherApp
-import io.github.secnewt.home.apps.SystemInfo
+import io.github.secnewt.home.apps.NewtMood
+import io.github.secnewt.home.apps.People
+import io.github.secnewt.home.apps.Person
+import io.github.secnewt.home.apps.PersonAction
+import io.github.secnewt.home.apps.PhoneNumber
 import io.github.secnewt.home.apps.ProfileKind
 import io.github.secnewt.home.apps.ProfileView
-import io.github.secnewt.home.ui.theme.HomeTheme
-import org.junit.Assert.assertEquals
-import io.github.secnewt.test.assertTextAtLeast
-import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.Role
-import org.junit.Assert.assertTrue
-import androidx.compose.ui.test.assert
-import io.github.secnewt.home.apps.NewtMood
 import io.github.secnewt.home.apps.SkyTone
+import io.github.secnewt.home.apps.SystemInfo
+import io.github.secnewt.home.apps.WeatherHour
+import io.github.secnewt.home.apps.WeatherNow
+import io.github.secnewt.home.ui.theme.HomeTheme
+import io.github.secnewt.test.assertTextAtLeast
+import org.hamcrest.Description
+import org.hamcrest.TypeSafeMatcher
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -122,7 +122,7 @@ class HomeScreenTest {
             RoborazziATFAccessibilityCheckOptions(
                 checker = RoborazziATFAccessibilityChecker(suppressions = clippedAtScrollEdge),
                 failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
-            )
+            ),
         )
         // The UI refresh's floor: no text under 16sp at the phone's normal font size.
         if (fontScale == 1f) composeRule.assertTextAtLeast(16f)
@@ -241,15 +241,29 @@ class HomeScreenTest {
     )
     private val evening = sunny.copy(temperature = 77, highLow = 75, isHigh = false, condition = "CLEAR", isDaytime = false, description = "Clear")
     private val stormWarning = sunny.copy(
-        temperature = 74, condition = "THUNDERSTORM", description = "Thunderstorms", warnings = 1, warningEvent = "Severe Thunderstorm Warning",
+        temperature = 74,
+        condition = "THUNDERSTORM",
+        description = "Thunderstorms",
+        warnings = 1,
+        warningEvent = "Severe Thunderstorm Warning",
     )
     private val hours = listOf(83, 86, 88, 87, 85, 81, 78, 76, 75, 74).mapIndexed { i, t ->
         WeatherHour(
             start = (13 + i) * hour,
             temperature = t,
-            condition = when (i) { 0, 1 -> "PARTLY_CLOUDY"; 2, 3 -> "THUNDERSTORM"; 4 -> "RAIN"; else -> "CLEAR" },
+            condition = when (i) {
+                0, 1 -> "PARTLY_CLOUDY";
+                2, 3 -> "THUNDERSTORM";
+                4 -> "RAIN";
+                else -> "CLEAR"
+            },
             isDaytime = i < 5,
-            precipChance = when (i) { 2 -> 60; 3 -> 70; 4 -> 40; else -> 0 },
+            precipChance = when (i) {
+                2 -> 60;
+                3 -> 70;
+                4 -> 40;
+                else -> 0
+            },
         )
     }
 
@@ -359,7 +373,9 @@ class HomeScreenTest {
 
     @Test
     fun personOpenedLargeText() = render(
-        "search_person_open_200_percent", dark = true, fontScale = 2f,
+        "search_person_open_200_percent",
+        dark = true,
+        fontScale = 2f,
         before = { composeRule.onNodeWithText("Sam Ortiz").performClick() },
     ) { Home(view = results("sam", contacts), query = "sam") }
 
@@ -1666,7 +1682,6 @@ class HomeScreenTest {
         // The weather line is only an icon and numbers, so "sunny" stays in words.
         composeRule.onNodeWithText("sunny", useUnmergedTree = true).assertExists()
     }
-
 
     @Test
     fun cleanAllAppsHasATopBar() {

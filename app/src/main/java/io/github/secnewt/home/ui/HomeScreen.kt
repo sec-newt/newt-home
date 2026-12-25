@@ -1,77 +1,36 @@
 package io.github.secnewt.home.ui
 
-import io.github.secnewt.ui.NewtStateChip
-import io.github.secnewt.ui.NewtTone
-import io.github.secnewt.ui.color
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import io.github.secnewt.home.apps.DayEvent
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
-import io.github.secnewt.home.apps.SkyTone
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.window.Popup
-import io.github.secnewt.home.apps.Letters
-import io.github.secnewt.home.apps.ProfileKind
-import io.github.secnewt.home.apps.ProfileView
-import io.github.secnewt.home.apps.Websites
-import kotlinx.coroutines.launch
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -81,36 +40,64 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -123,30 +110,43 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
 import io.github.secnewt.home.apps.Agenda
 import io.github.secnewt.home.apps.AgendaText
 import io.github.secnewt.home.apps.AppSearch
-import io.github.secnewt.home.apps.PersonAction
-import io.github.secnewt.home.apps.Person
 import io.github.secnewt.home.apps.Connection
+import io.github.secnewt.home.apps.DayEvent
 import io.github.secnewt.home.apps.DeviceStatus
 import io.github.secnewt.home.apps.LauncherApp
+import io.github.secnewt.home.apps.Letters
 import io.github.secnewt.home.apps.NewtMood
-import io.github.secnewt.ui.blackIce
-import io.github.secnewt.ui.litOutline
-import io.github.secnewt.ui.neonOutline
-import io.github.secnewt.home.ui.theme.LocalTerminalColors
-import io.github.secnewt.ui.NewtFonts
-import kotlin.math.absoluteValue
-import androidx.compose.ui.res.painterResource
-import io.github.secnewt.ui.NewtWeather
+import io.github.secnewt.home.apps.Person
+import io.github.secnewt.home.apps.PersonAction
+import io.github.secnewt.home.apps.ProfileKind
+import io.github.secnewt.home.apps.ProfileView
+import io.github.secnewt.home.apps.SkyTone
 import io.github.secnewt.home.apps.WeatherNow
 import io.github.secnewt.home.apps.WeatherText
-import androidx.compose.ui.semantics.Role
+import io.github.secnewt.home.apps.Websites
+import io.github.secnewt.home.ui.theme.LocalTerminalColors
+import io.github.secnewt.ui.NewtFonts
+import io.github.secnewt.ui.NewtStateChip
+import io.github.secnewt.ui.NewtTone
+import io.github.secnewt.ui.NewtWeather
+import io.github.secnewt.ui.blackIce
+import io.github.secnewt.ui.color
+import io.github.secnewt.ui.litOutline
+import io.github.secnewt.ui.neonOutline
+import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
+import androidx.compose.foundation.lazy.grid.items as gridItems
 
 /** A folder as the tree shows it: its name and its apps, A–Z. */
 @Immutable
@@ -200,7 +200,11 @@ private fun rememberEdgePull(up: Boolean, onPull: () -> Unit): NestedScrollConne
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 if (source != NestedScrollSource.UserInput || fired) return Offset.Zero
                 val toward = if (up) -available.y else available.y
-                if (toward > 0f) pulled += toward else if (consumed.y != 0f) pulled = 0f
+                if (toward > 0f) {
+                    pulled += toward
+                } else if (consumed.y != 0f) {
+                    pulled = 0f
+                }
                 if (pulled >= threshold) {
                     fired = true
                     latest.value()
@@ -404,122 +408,124 @@ private fun HomePage(
     // The clear window of sky at the top, before the clock.
     val window = (LocalConfiguration.current.screenHeightDp.dp * 0.2f).coerceIn(96.dp, 200.dp)
     Box(Modifier.fillMaxSize()) {
-    if (sky != null) SkyScene(sky, horizon = window + 8.dp, motion = motion, modifier = Modifier.fillMaxSize())
-    if (gridOn && !typing) FloorGrid(list, motion, Modifier.fillMaxSize())
-    Column(Modifier.fillMaxSize()) {
-        LazyColumn(
-            state = list,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .nestedScroll(pullUp),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            if (sky != null && !typing) item(key = "sky window") { Spacer(Modifier.height(window - 12.dp)) }
-            if (!typing) item {
-                Column(Modifier.padding(top = 12.dp).then(card)) {
-                    BootLine("date", bootKey, animateBoot) { alpha ->
-                        Column(Modifier.bootFade(alpha)) {
-                            ClockAndDate(
-                                clock,
-                                date,
-                                onClock,
-                                onDate,
-                                dateLabel = if (agenda is Agenda.Today) "Today's events" else "Open Calendar",
-                                onDateHold = onDateHold,
-                                weather = weather?.let { w -> { WeatherLine(w, onWeather, onHearWeather) } },
-                                newt = newtMood?.let { mood ->
-                                    {
-                                        // Say it once: a warning or heads-up line below already says it in words.
-                                        val said = mood.saidElsewhere(
-                                            warningShown = weather != null && WeatherText.warning(weather) != null,
-                                            headsUpShown = weather != null && headsUp != null,
-                                        )
-                                        NewtBuddy(mood, animateBoot, onStatusTap, showCaption = !said)
-                                    }
-                                },
-                            )
-                            weather?.let { WarningLine(it, onWeather) }
-                            if (weather != null && headsUp != null) HeadsUpLine(headsUp, onWeather)
-                            AgendaLine(agenda, now, time, onDate, onAgendaChoice, onFixCalendar)
-                        }
-                    }
-                }
-            }
-            when (view) {
-                HomeView.Favorites -> {
+        if (sky != null) SkyScene(sky, horizon = window + 8.dp, motion = motion, modifier = Modifier.fillMaxSize())
+        if (gridOn && !typing) FloorGrid(list, motion, Modifier.fillMaxSize())
+        Column(Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = list,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .nestedScroll(pullUp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                if (sky != null && !typing) item(key = "sky window") { Spacer(Modifier.height(window - 12.dp)) }
+                if (!typing) {
                     item {
-                        if (clean) {
-                            // The only list on home needs no title on screen; TalkBack still
-                            // finds it as a heading in the gap above the tiles.
-                            Spacer(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(12.dp)
-                                    .semantics {
-                                        heading()
-                                        contentDescription = "Favorites"
-                                    },
-                            )
-                        } else {
-                            Box(Modifier.padding(top = if (sky != null) 10.dp else 0.dp).then(card)) {
-                                PromptLine("ls favs", short = true, title = "Favorites")
+                        Column(Modifier.padding(top = 12.dp).then(card)) {
+                            BootLine("date", bootKey, animateBoot) { alpha ->
+                                Column(Modifier.bootFade(alpha)) {
+                                    ClockAndDate(
+                                        clock,
+                                        date,
+                                        onClock,
+                                        onDate,
+                                        dateLabel = if (agenda is Agenda.Today) "Today's events" else "Open Calendar",
+                                        onDateHold = onDateHold,
+                                        weather = weather?.let { w -> { WeatherLine(w, onWeather, onHearWeather) } },
+                                        newt = newtMood?.let { mood ->
+                                            {
+                                                // Say it once: a warning or heads-up line below already says it in words.
+                                                val said = mood.saidElsewhere(
+                                                    warningShown = weather != null && WeatherText.warning(weather) != null,
+                                                    headsUpShown = weather != null && headsUp != null,
+                                                )
+                                                NewtBuddy(mood, animateBoot, onStatusTap, showCaption = !said)
+                                            }
+                                        },
+                                    )
+                                    weather?.let { WarningLine(it, onWeather) }
+                                    if (weather != null && headsUp != null) HeadsUpLine(headsUp, onWeather)
+                                    AgendaLine(agenda, now, time, onDate, onAgendaChoice, onFixCalendar)
+                                }
                             }
                         }
-                    }
-                    if (favorites.isEmpty()) {
-                        item { Box(Modifier.padding(top = 10.dp).then(card)) { Hint("# press and hold any app to add it here") } }
-                    }
-                    if (clean && !bigTiles && perRow == 2 && bigText) {
-                        // Big text, two to a row: the icon above the name, so the name gets
-                        // the tile's whole width (and wraps, never shrinks).
-                        items(favorites.chunked(perRow), key = { pair -> pair.joinToString { it.key } }) { pair ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min),
-                            ) {
-                                pair.forEach { FavoriteTile(it, onOpen, onHold, Modifier.weight(1f).fillMaxHeight(), compact = true) }
-                                if (pair.size < perRow) Spacer(Modifier.weight(1f))
-                            }
-                        }
-                    } else if (clean && !bigTiles) {
-                        // Small tiles, two to a row: the icon beside the name, so twice as many
-                        // fit before anything scrolls.
-                        items(favorites.chunked(perRow), key = { pair -> pair.joinToString { it.key } }) { pair ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min),
-                            ) {
-                                pair.forEach { SmallFavoriteTile(it, onOpen, onHold, Modifier.weight(1f).fillMaxHeight()) }
-                                if (pair.size < perRow) Spacer(Modifier.weight(1f))
-                            }
-                        }
-                    } else if (clean) {
-                        // Big tiles, two to a row: twice the tap area, and a missed-call pill you can't miss.
-                        items(favorites.chunked(perRow), key = { pair -> pair.joinToString { it.key } }) { pair ->
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min),
-                            ) {
-                                pair.forEach { FavoriteTile(it, onOpen, onHold, Modifier.weight(1f).fillMaxHeight()) }
-                                if (pair.size < perRow) Spacer(Modifier.weight(1f))
-                            }
-                        }
-                    } else {
-                        items(favorites, key = { it.key }) { AppRow(it, onOpen = onOpen, onHold = onHold) }
                     }
                 }
-                is HomeView.Results -> resultItems(view, opening, onSubmit, onOpen, onHold, folderOf, isHidden, onPerson)
+                when (view) {
+                    HomeView.Favorites -> {
+                        item {
+                            if (clean) {
+                                // The only list on home needs no title on screen; TalkBack still
+                                // finds it as a heading in the gap above the tiles.
+                                Spacer(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(12.dp)
+                                        .semantics {
+                                            heading()
+                                            contentDescription = "Favorites"
+                                        },
+                                )
+                            } else {
+                                Box(Modifier.padding(top = if (sky != null) 10.dp else 0.dp).then(card)) {
+                                    PromptLine("ls favs", short = true, title = "Favorites")
+                                }
+                            }
+                        }
+                        if (favorites.isEmpty()) {
+                            item { Box(Modifier.padding(top = 10.dp).then(card)) { Hint("# press and hold any app to add it here") } }
+                        }
+                        if (clean && !bigTiles && perRow == 2 && bigText) {
+                            // Big text, two to a row: the icon above the name, so the name gets
+                            // the tile's whole width (and wraps, never shrinks).
+                            items(favorites.chunked(perRow), key = { pair -> pair.joinToString { it.key } }) { pair ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min),
+                                ) {
+                                    pair.forEach { FavoriteTile(it, onOpen, onHold, Modifier.weight(1f).fillMaxHeight(), compact = true) }
+                                    if (pair.size < perRow) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        } else if (clean && !bigTiles) {
+                            // Small tiles, two to a row: the icon beside the name, so twice as many
+                            // fit before anything scrolls.
+                            items(favorites.chunked(perRow), key = { pair -> pair.joinToString { it.key } }) { pair ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min),
+                                ) {
+                                    pair.forEach { SmallFavoriteTile(it, onOpen, onHold, Modifier.weight(1f).fillMaxHeight()) }
+                                    if (pair.size < perRow) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        } else if (clean) {
+                            // Big tiles, two to a row: twice the tap area, and a missed-call pill you can't miss.
+                            items(favorites.chunked(perRow), key = { pair -> pair.joinToString { it.key } }) { pair ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    modifier = Modifier.padding(top = 10.dp).height(IntrinsicSize.Min),
+                                ) {
+                                    pair.forEach { FavoriteTile(it, onOpen, onHold, Modifier.weight(1f).fillMaxHeight()) }
+                                    if (pair.size < perRow) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        } else {
+                            items(favorites, key = { it.key }) { AppRow(it, onOpen = onOpen, onHold = onHold) }
+                        }
+                    }
+                    is HomeView.Results -> resultItems(view, opening, onSubmit, onOpen, onHold, folderOf, isHidden, onPerson)
+                }
             }
-        }
-        if (showButtons && !typing) {
-            NavRow {
-                NavButton("← Folders", "Folders", Modifier.weight(1f), boxed = false) { onScreen(Screen.FOLDERS) }
-                NavButton("All apps ↑", "All apps", Modifier.weight(1f), boxed = false) { onScreen(Screen.APPS) }
+            if (showButtons && !typing) {
+                NavRow {
+                    NavButton("← Folders", "Folders", Modifier.weight(1f), boxed = false) { onScreen(Screen.FOLDERS) }
+                    NavButton("All apps ↑", "All apps", Modifier.weight(1f), boxed = false) { onScreen(Screen.APPS) }
+                }
             }
+            Prompt(query, onQueryChange, onSubmit, onVoice)
         }
-        Prompt(query, onQueryChange, onSubmit, onVoice)
-    }
     }
 }
 
@@ -702,46 +708,48 @@ private fun AppsPage(
                     item { LetterHeader(onlyGroup.letter) { gridOpen = true } }
                     items(onlyGroup.items, key = { it.key }) { app -> AppRow(app, onOpen = onOpen, onHold = onHold) }
                 }
-            } else Row(Modifier.weight(1f)) {
-                LazyColumn(
-                    state = list,
-                    modifier = Modifier
-                        .testTag(ALL_APPS_LIST)
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .nestedScroll(pullDown.connection),
-                    contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                ) {
-                    // The clean look's top bar already says "All apps".
-                    item { PromptLine("ls", title = if (clean) null else "All apps") }
-                    for (group in groups) {
-                        item(key = "letter:${group.letter}") { LetterHeader(group.letter) { gridOpen = true } }
-                        items(group.items, key = { it.key }) { app -> AppRow(app, onOpen = onOpen, onHold = onHold) }
-                    }
-                    item(key = "add-website") { AddRow("Add a website", onAddWebsite) }
-                    if (hiddenApps.isNotEmpty()) {
-                        // Hidden apps stay findable: a word at the end of the list, folded away.
-                        item(key = "hidden") {
-                            HiddenToggle(hiddenApps.size, showHidden) { showHidden = !showHidden }
+            } else {
+                Row(Modifier.weight(1f)) {
+                    LazyColumn(
+                        state = list,
+                        modifier = Modifier
+                            .testTag(ALL_APPS_LIST)
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .nestedScroll(pullDown.connection),
+                        contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                    ) {
+                        // The clean look's top bar already says "All apps".
+                        item { PromptLine("ls", title = if (clean) null else "All apps") }
+                        for (group in groups) {
+                            item(key = "letter:${group.letter}") { LetterHeader(group.letter) { gridOpen = true } }
+                            items(group.items, key = { it.key }) { app -> AppRow(app, onOpen = onOpen, onHold = onHold) }
                         }
-                        if (showHidden) {
-                            items(hiddenApps, key = { "hidden:" + it.key }) {
-                                AppRow(it, onOpen = onOpen, onHold = onHold, note = "hidden")
+                        item(key = "add-website") { AddRow("Add a website", onAddWebsite) }
+                        if (hiddenApps.isNotEmpty()) {
+                            // Hidden apps stay findable: a word at the end of the list, folded away.
+                            item(key = "hidden") {
+                                HiddenToggle(hiddenApps.size, showHidden) { showHidden = !showHidden }
+                            }
+                            if (showHidden) {
+                                items(hiddenApps, key = { "hidden:" + it.key }) {
+                                    AppRow(it, onOpen = onOpen, onHold = onHold, note = "hidden")
+                                }
+                            }
+                        }
+                        // Work profile and Private space, each in its own section at the end.
+                        for (profile in profiles) {
+                            item(key = "profile:${profile.kind}") {
+                                ProfileHeader(profile) { onToggleProfileLock(profile.kind) }
+                            }
+                            if (!profile.locked) {
+                                items(profile.apps, key = { "profile:" + it.key }) { AppRow(it, onOpen = onOpen, onHold = onHold) }
                             }
                         }
                     }
-                    // Work profile and Private space, each in its own section at the end.
-                    for (profile in profiles) {
-                        item(key = "profile:${profile.kind}") {
-                            ProfileHeader(profile) { onToggleProfileLock(profile.kind) }
-                        }
-                        if (!profile.locked) {
-                            items(profile.apps, key = { "profile:" + it.key }) { AppRow(it, onOpen = onOpen, onHold = onHold) }
-                        }
+                    if (groups.size > 1) {
+                        LetterStrip(groups.map { it.letter }) { i -> scope.launch { list.scrollToItem(groups[i].index) } }
                     }
-                }
-                if (groups.size > 1) {
-                    LetterStrip(groups.map { it.letter }) { i -> scope.launch { list.scrollToItem(groups[i].index) } }
                 }
             }
             if (!clean) {
@@ -1077,16 +1085,18 @@ private fun NavButton(
                 when {
                     // The clean look's screen switches are plain words, no box: lighter, still 56dp.
                     clean && !boxed -> Modifier.clip(shape)
-                    clean -> Modifier
-                        .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
-                        .clip(shape)
-                        .background(MaterialTheme.colorScheme.background)
-                        .border(neonOutline(), shape)
-                    else -> Modifier
-                        .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
-                        .clip(shape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                    clean ->
+                        Modifier
+                            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
+                            .clip(shape)
+                            .background(MaterialTheme.colorScheme.background)
+                            .border(neonOutline(), shape)
+                    else ->
+                        Modifier
+                            .glow(pressed(interactions), MaterialTheme.colorScheme.primary, litOutline(), shape)
+                            .clip(shape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 },
             )
             .clickable(interactionSource = interactions, indication = LocalIndication.current, onClick = onClick)
@@ -1308,23 +1318,23 @@ private fun ClockAndDate(
         Spacer(Modifier.width(8.dp))
         // The date, with the weather under it when Newt Weather is sharing.
         Column {
-        Box(
-            Modifier
-                .heightIn(min = 48.dp)
-                .widthIn(min = 48.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .combinedClickable(
-                    onClickLabel = dateLabel,
-                    onLongClickLabel = "Show or hide today's events",
-                    onLongClick = onDateHold,
-                    onClick = onDate,
-                )
-                .padding(horizontal = 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(date, fontFamily = NewtFonts.Mono, fontSize = 20.sp, color = MaterialTheme.colorScheme.tertiary)
-        }
-        weather?.invoke()
+            Box(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .widthIn(min = 48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .combinedClickable(
+                        onClickLabel = dateLabel,
+                        onLongClickLabel = "Show or hide today's events",
+                        onLongClick = onDateHold,
+                        onClick = onDate,
+                    )
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(date, fontFamily = NewtFonts.Mono, fontSize = 20.sp, color = MaterialTheme.colorScheme.tertiary)
+            }
+            weather?.invoke()
         }
     }
 }
@@ -1587,14 +1597,16 @@ private fun AgendaLine(
         )
         is Agenda.Today -> if (cleanLook() && AgendaText.next(AgendaText.upcoming(agenda.events, now), now) != null) {
             NextEventCard(agenda.events, now, time, onOpen)
-        } else AgendaRow(
-            AgendaText.line(agenda.events, now, time).let { if (cleanLook()) it.replaceFirstChar { c -> c.uppercase() } else it },
-            if (cleanLook()) MaterialTheme.colorScheme.onSurface else LocalTerminalColors.current.prompt,
-            null,
-            onOpen,
-            // The color of the calendar the next event is in.
-            marker = AgendaText.next(AgendaText.upcoming(agenda.events, now), now)?.color,
-        )
+        } else {
+            AgendaRow(
+                AgendaText.line(agenda.events, now, time).let { if (cleanLook()) it.replaceFirstChar { c -> c.uppercase() } else it },
+                if (cleanLook()) MaterialTheme.colorScheme.onSurface else LocalTerminalColors.current.prompt,
+                null,
+                onOpen,
+                // The color of the calendar the next event is in.
+                marker = AgendaText.next(AgendaText.upcoming(agenda.events, now), now)?.color,
+            )
+        }
     }
 }
 
@@ -1963,14 +1975,39 @@ private fun AppRow(
             // Apps inside an open folder: tree lines in the terminal look, an indent in the clean one.
             if (clean) Spacer(Modifier.width(16.dp)) else Branch(branch)
         }
-        AppIcon(app, size = if (clean) 44.dp else if (compact) 30.dp else 34.dp)
-        Spacer(Modifier.width(if (clean) 16.dp else if (compact) 8.dp else 12.dp))
+        AppIcon(
+            app,
+            size = if (clean) {
+                44.dp
+            } else if (compact) {
+                30.dp
+            } else {
+                34.dp
+            },
+        )
+        Spacer(
+            Modifier.width(
+                if (clean) {
+                    16.dp
+                } else if (compact) {
+                    8.dp
+                } else {
+                    12.dp
+                },
+            ),
+        )
         Column {
             Text(
                 app.name,
                 fontFamily = rowFont(),
                 fontWeight = if (clean) FontWeight.Bold else null,
-                fontSize = if (clean) 21.sp else if (compact) 17.sp else 18.sp,
+                fontSize = if (clean) {
+                    21.sp
+                } else if (compact) {
+                    17.sp
+                } else {
+                    18.sp
+                },
                 color = MaterialTheme.colorScheme.onSurface,
             )
             // A shortcut says where it came from, like "Vanadium shortcut", so it's not mistaken for an app.
@@ -2202,9 +2239,10 @@ private fun FolderRow(
                 when {
                     !clean -> Modifier
                     open -> Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow).border(neonOutline(), shape)
-                    else -> Modifier
-                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                    else ->
+                        Modifier
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 },
             )
             .combinedClickable(

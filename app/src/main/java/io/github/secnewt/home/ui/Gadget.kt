@@ -5,11 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.res.ResourcesCompat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -33,8 +28,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
@@ -43,9 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.secnewt.ui.blackIce
+import androidx.core.content.res.ResourcesCompat
 import io.github.secnewt.home.ui.theme.LocalTerminalColors
 import io.github.secnewt.ui.NewtFonts
+import io.github.secnewt.ui.blackIce
 import kotlinx.coroutines.delay
 
 /*
@@ -107,7 +107,13 @@ private fun renderNewt(context: Context, density: Float): ImageBitmap {
 fun GadgetBackground(modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.background.lightness() < 0.5f
     // Black ICE's scanlines are its own cyan.
-    val line = if (dark && blackIce()) Color(0xFF00F0FF).copy(alpha = 0.06f) else if (dark) Color(0xFFAABEFF).copy(alpha = 0.045f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+    val line = if (dark && blackIce()) {
+        Color(0xFF00F0FF).copy(alpha = 0.06f)
+    } else if (dark) {
+        Color(0xFFAABEFF).copy(alpha = 0.045f)
+    } else {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+    }
     val newt = MaterialTheme.colorScheme.primary.copy(alpha = if (dark) 0.13f else 0.07f)
     val context = LocalContext.current
     val density = LocalDensity.current.density

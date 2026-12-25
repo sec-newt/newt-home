@@ -26,6 +26,7 @@ class UnreadMessages(private val context: Context) {
     companion object {
         const val NEWT_MESSAGES = "io.github.secnewt.messages"
         const val PERMISSION = "$NEWT_MESSAGES.permission.UNREAD_COUNT"
+
         // Built on first use, so the plain-Kotlin tests can use the rest without Android.
         val URI: Uri by lazy { Uri.parse("content://$NEWT_MESSAGES.unread/count") }
 

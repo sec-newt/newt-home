@@ -11,8 +11,8 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
-import android.os.UserManager
 import android.os.UserHandle
+import android.os.UserManager
 import androidx.compose.ui.graphics.asImageBitmap
 
 /**
