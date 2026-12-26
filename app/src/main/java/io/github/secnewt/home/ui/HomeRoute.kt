@@ -1,10 +1,10 @@
 package io.github.secnewt.home.ui
 
-import android.text.format.DateFormat
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,9 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import io.github.secnewt.home.apps.Agenda
-import io.github.secnewt.home.apps.WeatherText
-import io.github.secnewt.home.apps.WeatherHour
-import io.github.secnewt.home.apps.WeatherNow
 import io.github.secnewt.home.apps.AppSearch
 import io.github.secnewt.home.apps.AppShortcut
 import io.github.secnewt.home.apps.Command
@@ -33,19 +30,22 @@ import io.github.secnewt.home.apps.DeviceStatus
 import io.github.secnewt.home.apps.Favorites
 import io.github.secnewt.home.apps.Folder
 import io.github.secnewt.home.apps.Folders
-import io.github.secnewt.home.apps.LauncherApp
-import io.github.secnewt.home.apps.SystemInfo
-import io.github.secnewt.home.apps.ProfileKind
-import io.github.secnewt.home.apps.ProfileView
 import io.github.secnewt.home.apps.HomeSwitch
+import io.github.secnewt.home.apps.LauncherApp
+import io.github.secnewt.home.apps.NewtMood
 import io.github.secnewt.home.apps.People
 import io.github.secnewt.home.apps.Person
 import io.github.secnewt.home.apps.PersonAction
-import io.github.secnewt.home.apps.NewtMood
+import io.github.secnewt.home.apps.ProfileKind
+import io.github.secnewt.home.apps.ProfileView
 import io.github.secnewt.home.apps.Profiles
+import io.github.secnewt.home.apps.SearchWords
 import io.github.secnewt.home.apps.Sky
 import io.github.secnewt.home.apps.SkyTone
-import io.github.secnewt.home.apps.SearchWords
+import io.github.secnewt.home.apps.SystemInfo
+import io.github.secnewt.home.apps.WeatherHour
+import io.github.secnewt.home.apps.WeatherNow
+import io.github.secnewt.home.apps.WeatherText
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -168,15 +168,18 @@ fun HomeRoute(
     }
     val isList = AppSearch.normalize(query) == "ls"
     val results = remember(query, apps, uses, folders, searchWords) {
-        if (query.isBlank() || isList) emptyList<AppSearch.Result<LauncherApp>>()
-        else AppSearch.search(
-            apps,
-            query,
-            name = { it.name },
-            uses = { uses[it.key] ?: 0 },
-            folder = { Folders.folderOf(folders, it.key) },
-            words = { searchWords[it.key].orEmpty() },
-        )
+        if (query.isBlank() || isList) {
+            emptyList<AppSearch.Result<LauncherApp>>()
+        } else {
+            AppSearch.search(
+                apps,
+                query,
+                name = { it.name },
+                uses = { uses[it.key] ?: 0 },
+                folder = { Folders.folderOf(folders, it.key) },
+                words = { searchWords[it.key].orEmpty() },
+            )
+        }
     }
     val mathOn = isOn(HomeSwitch.MATH)
     val command = remember(query, isList, mathOn) { if (isList) null else Commands.parse(query, calculator = mathOn) }
@@ -450,112 +453,112 @@ fun HomeRoute(
     }
 
     SkyTheme(tone) {
-    WithHoldMenu(menuOpen = held != null || heldFolder != null || newFolder || (agendaOpen && today != null) || helpOpen || addWebsite || sys != null || weatherOpen || askHideEvents, menu = menu) {
-        HomeScreen(
-            clock = clock,
-            date = date,
-            view = view,
-            favorites = favorites,
-            folders = folderViews,
-            openFolder = openFolder,
-            allApps = shownApps,
-            hiddenApps = hiddenApps,
-            isHidden = { it.key in hidden },
-            profiles = sections,
-            onToggleProfileLock = onToggleProfileLock,
-            onVoice = {
-                try {
-                    listen.launch(
-                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Say an app or a command"),
-                    )
-                } catch (e: ActivityNotFoundException) {
-                    Toast.makeText(context, "No voice input app found. FUTO Voice Input is one option.", Toast.LENGTH_LONG).show()
-                }
-            },
-            onStatusTap = {
-                closeSheets()
-                sys = systemInfo()
-            },
-            onAddWebsite = {
-                closeSheets()
-                addWebsite = true
-            },
-            query = query,
-            opening = opening,
-            onQueryChange = { query = it },
-            onSubmit = ::submit,
-            onOpen = ::open,
-            onHold = {
-                closeSheets()
-                menuFor = it.key
-            },
-            onToggleFolder = { name -> onOpenFolderChange(if (openFolder == name) null else name) },
-            onHoldFolder = { name ->
-                closeSheets()
-                folderMenuFor = name
-                // They've found the folder menu: the tip has done its job.
-                onFolderTipDone()
-            },
-            onNewFolder = {
-                closeSheets()
-                newFolder = true
-            },
-            folderOf = { Folders.folderOf(folders, it.key) },
-            bootKey = bootKey,
-            animateBoot = animateBoot,
-            // `vpn off` hides it; the big clock's time shows in the bar unless `time off`.
-            status = if (isOn(HomeSwitch.VPN)) status else status.copy(vpn = false),
-            timeInBar = isOn(HomeSwitch.BAR_TIME),
-            showButtons = showButtons,
-            folderTip = folderTip,
-            onFolderTipDone = onFolderTipDone,
-            onClock = onClock,
-            // With events on, the date opens the day's list (which has "Open calendar").
-            onDate = {
-                if (today != null) {
+        WithHoldMenu(menuOpen = held != null || heldFolder != null || newFolder || (agendaOpen && today != null) || helpOpen || addWebsite || sys != null || weatherOpen || askHideEvents, menu = menu) {
+            HomeScreen(
+                clock = clock,
+                date = date,
+                view = view,
+                favorites = favorites,
+                folders = folderViews,
+                openFolder = openFolder,
+                allApps = shownApps,
+                hiddenApps = hiddenApps,
+                isHidden = { it.key in hidden },
+                profiles = sections,
+                onToggleProfileLock = onToggleProfileLock,
+                onVoice = {
+                    try {
+                        listen.launch(
+                            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                .putExtra(RecognizerIntent.EXTRA_PROMPT, "Say an app or a command"),
+                        )
+                    } catch (e: ActivityNotFoundException) {
+                        Toast.makeText(context, "No voice input app found. FUTO Voice Input is one option.", Toast.LENGTH_LONG).show()
+                    }
+                },
+                onStatusTap = {
                     closeSheets()
-                    agendaOpen = true
-                } else {
-                    onDate()
-                }
-            },
-            screen = screen,
-            onScreen = { screen = it },
-            agenda = agenda,
-            now = now,
-            time = time,
-            onAgendaChoice = onAgendaChoice,
-            onFixCalendar = onFixCalendar,
-            // While events show, holding the date asks before hiding them; when they're
-            // hidden, it brings them back straight away.
-            onDateHold = {
-                if (agenda is Agenda.Today || agenda == Agenda.NeedsPermission) {
+                    sys = systemInfo()
+                },
+                onAddWebsite = {
                     closeSheets()
-                    askHideEvents = true
-                } else {
-                    onDateHold()
-                }
-            },
-            weather = weather,
-            onWeather = {
-                closeSheets()
-                hours = weatherHours()
-            },
-            headsUp = headsUp,
-            onHearWeather = { weather?.let { onSpeak(WeatherText.spokenWithHeadsUp(it, weatherHours(), time)) } },
-            newtMood = mood,
-            bigTiles = isOn(HomeSwitch.BIG_TILES),
-            // The picture follows the time and the weather even with sky colors off.
-            scene = if (isOn(HomeSwitch.SCENE)) Sky.of(hourNow.get(Calendar.HOUR_OF_DAY), weather) else null,
-            animateScene = animateBoot,
-            twoAcross = isOn(HomeSwitch.TWO_ACROSS),
-            onPerson = { action ->
-                onPerson(action)
-                reset()
-            },
-        )
-    }
+                    addWebsite = true
+                },
+                query = query,
+                opening = opening,
+                onQueryChange = { query = it },
+                onSubmit = ::submit,
+                onOpen = ::open,
+                onHold = {
+                    closeSheets()
+                    menuFor = it.key
+                },
+                onToggleFolder = { name -> onOpenFolderChange(if (openFolder == name) null else name) },
+                onHoldFolder = { name ->
+                    closeSheets()
+                    folderMenuFor = name
+                    // They've found the folder menu: the tip has done its job.
+                    onFolderTipDone()
+                },
+                onNewFolder = {
+                    closeSheets()
+                    newFolder = true
+                },
+                folderOf = { Folders.folderOf(folders, it.key) },
+                bootKey = bootKey,
+                animateBoot = animateBoot,
+                // `vpn off` hides it; the big clock's time shows in the bar unless `time off`.
+                status = if (isOn(HomeSwitch.VPN)) status else status.copy(vpn = false),
+                timeInBar = isOn(HomeSwitch.BAR_TIME),
+                showButtons = showButtons,
+                folderTip = folderTip,
+                onFolderTipDone = onFolderTipDone,
+                onClock = onClock,
+                // With events on, the date opens the day's list (which has "Open calendar").
+                onDate = {
+                    if (today != null) {
+                        closeSheets()
+                        agendaOpen = true
+                    } else {
+                        onDate()
+                    }
+                },
+                screen = screen,
+                onScreen = { screen = it },
+                agenda = agenda,
+                now = now,
+                time = time,
+                onAgendaChoice = onAgendaChoice,
+                onFixCalendar = onFixCalendar,
+                // While events show, holding the date asks before hiding them; when they're
+                // hidden, it brings them back straight away.
+                onDateHold = {
+                    if (agenda is Agenda.Today || agenda == Agenda.NeedsPermission) {
+                        closeSheets()
+                        askHideEvents = true
+                    } else {
+                        onDateHold()
+                    }
+                },
+                weather = weather,
+                onWeather = {
+                    closeSheets()
+                    hours = weatherHours()
+                },
+                headsUp = headsUp,
+                onHearWeather = { weather?.let { onSpeak(WeatherText.spokenWithHeadsUp(it, weatherHours(), time)) } },
+                newtMood = mood,
+                bigTiles = isOn(HomeSwitch.BIG_TILES),
+                // The picture follows the time and the weather even with sky colors off.
+                scene = if (isOn(HomeSwitch.SCENE)) Sky.of(hourNow.get(Calendar.HOUR_OF_DAY), weather) else null,
+                animateScene = animateBoot,
+                twoAcross = isOn(HomeSwitch.TWO_ACROSS),
+                onPerson = { action ->
+                    onPerson(action)
+                    reset()
+                },
+            )
+        }
     }
 }

@@ -27,7 +27,7 @@ object Calculator {
 
     fun answer(typed: String): Result? {
         val text = clean(typed)
-        if (text.isEmpty() || text.none { it.isDigit() } && !startsWithUnit(text)) return null
+        if (text.isEmpty() || (text.none { it.isDigit() } && !startsWithUnit(text))) return null
         return conversion(text) ?: math(text)
     }
 
@@ -166,8 +166,14 @@ object Calculator {
     // ---- Conversions ----
 
     private enum class Kind(val word: String) {
-        LENGTH("length"), WEIGHT("weight"), VOLUME("volume"), TEMPERATURE("temperature"),
-        SPEED("speed"), TIME("time"), DATA("data"), AREA("area"),
+        LENGTH("length"),
+        WEIGHT("weight"),
+        VOLUME("volume"),
+        TEMPERATURE("temperature"),
+        SPEED("speed"),
+        TIME("time"),
+        DATA("data"),
+        AREA("area"),
     }
 
     /**
@@ -287,8 +293,9 @@ object Calculator {
 
     private val SPLITTERS = listOf(" to ", " into ", " in ", " as ", " = ")
 
-    /** "5 km" → 5 and kilometers. The number may be math ("1/2 cup") or, with a target, left out ("cup to ml"). */
     /**
+     * "5 km" → 5 and kilometers. The number may be math ("1/2 cup") or, with a target, left out ("cup to ml").
+     *
      * [glued] false (no "to" after it) refuses a one-letter unit stuck to the number, and
      * "st": "5g", "1m", "4h" and "1st" are more likely app names or words than conversions.
      * "5 g", "1kg" and "5g to oz" still work.
