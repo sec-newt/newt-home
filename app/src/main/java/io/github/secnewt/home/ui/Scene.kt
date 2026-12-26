@@ -5,20 +5,21 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -26,14 +27,13 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.foundation.lazy.LazyListState
-import io.github.secnewt.ui.blackIce
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.secnewt.home.apps.SkyTone
+import io.github.secnewt.ui.blackIce
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.sin
@@ -174,7 +174,9 @@ internal data class SceneLook(
                     Curtain(0.46f, 0.38f, 0.06f, 0.5f, iceMagenta, icePurple, 3),
                 ),
                 city = City(0.16f, listOf(iceCyan, iceAmber, icePink, iceWhite)),
-                back = Color(0xFF0D1630), front = iceBg, pines = iceBg,
+                back = Color(0xFF0D1630),
+                front = iceBg,
+                pines = iceBg,
             )
             SkyTone.DAWN -> SceneLook(
                 sky = listOf(Color(0xFF070A1C), Color(0xFF2A1250), Color(0xFFA0288C), Color(0xFFFF8A4A)),
@@ -182,7 +184,9 @@ internal data class SceneLook(
                 sun = Sun(0.72f, 0.58f, 30f, Color(0xFFFFF0A0), Color(0xFFFFF0A0), stripes = true, bottom = icePink),
                 horizonGlow = iceAmber,
                 city = City(0.07f, listOf(iceAmber, iceWhite)),
-                back = Color(0xFF3A1A52), front = iceBg, pines = iceBg,
+                back = Color(0xFF3A1A52),
+                front = iceBg,
+                pines = iceBg,
             )
             SkyTone.DAY -> SceneLook(
                 sky = listOf(Color(0xFF061230), Color(0xFF0C3A78), Color(0xFF1C7FB8)),
@@ -198,13 +202,19 @@ internal data class SceneLook(
                 sun = Sun(0.26f, 0.62f, 32f, Color(0xFFFFD060), Color(0xFFFFD060), stripes = true, bottom = iceMagenta),
                 horizonGlow = icePink,
                 city = City(0.11f, listOf(iceAmber, iceCyan, icePink)),
-                back = Color(0xFF34124E), front = iceBg, pines = iceBg,
+                back = Color(0xFF34124E),
+                front = iceBg,
+                pines = iceBg,
             )
             SkyTone.OVERCAST -> SceneLook(
                 sky = listOf(Color(0xFF0B1220), Color(0xFF1A2740), Color(0xFF2C3C5A)),
-                bands = Color(0xFF8FA3BD), bandAlpha = 0.22f, fog = true,
+                bands = Color(0xFF8FA3BD),
+                bandAlpha = 0.22f,
+                fog = true,
                 city = City(0.09f, listOf(iceAmber, iceWhite)),
-                back = Color(0xFF22304A), front = iceBg, pines = iceBg,
+                back = Color(0xFF22304A),
+                front = iceBg,
+                pines = iceBg,
             )
             SkyTone.RAIN -> SceneLook(
                 sky = listOf(Color(0xFF04070F), Color(0xFF0A1630), Color(0xFF122848)),
@@ -236,36 +246,52 @@ internal data class SceneLook(
                     Curtain(0.72f, 0.45f, 0.04f, 0.75f, teal, green, 2),
                     Curtain(0.42f, 0.35f, 0.06f, 0.45f, pink, violet, 3),
                 ),
-                back = Color(0xFF16263A), front = Color(0xFF080E16), pines = Color(0xFF04080D),
+                back = Color(0xFF16263A),
+                front = Color(0xFF080E16),
+                pines = Color(0xFF04080D),
             )
             SkyTone.DAWN -> SceneLook(
                 sky = listOf(Color(0xFF1A1440), Color(0xFF5A2A5E), Color(0xFFC2566B), Color(0xFFF29A5C)),
                 stars = 0.35f,
                 sun = Sun(0.72f, 0.98f, 26f, Color(0xFFFFD08A), Color(0xFFFFB86C)),
-                back = Color(0xFF3A2440), front = Color(0xFF140C18), pines = Color(0xFF0A060C),
+                back = Color(0xFF3A2440),
+                front = Color(0xFF140C18),
+                pines = Color(0xFF0A060C),
             )
             SkyTone.DAY -> SceneLook(
                 sky = listOf(Color(0xFF15508F), Color(0xFF3A86C8), Color(0xFF7DBDE8)),
                 sun = Sun(0.78f, 0.22f, 20f, Color(0xFFFFF4C2), Color(0xFFFFE08A)),
                 puffs = true,
-                back = Color(0xFF2E5E78), front = Color(0xFF0E2430), pines = Color(0xFF07151C),
+                back = Color(0xFF2E5E78),
+                front = Color(0xFF0E2430),
+                pines = Color(0xFF07151C),
             )
             SkyTone.DUSK -> SceneLook(
                 sky = listOf(Color(0xFF140F33), Color(0xFF3D1F5C), Color(0xFFA0406A), Color(0xFFE8794A)),
                 stars = 0.5f,
                 sun = Sun(0.25f, 0.92f, 24f, Color(0xFFFFB070), Color(0xFFFF9E64)),
                 curtains = listOf(Curtain(0.45f, 0.4f, 0.04f, 0.4f, violet, violet, 4)),
-                back = Color(0xFF2E1A3E), front = Color(0xFF110A1A), pines = Color(0xFF08050D),
+                back = Color(0xFF2E1A3E),
+                front = Color(0xFF110A1A),
+                pines = Color(0xFF08050D),
             )
             SkyTone.OVERCAST -> SceneLook(
                 sky = listOf(Color(0xFF1C2230), Color(0xFF2C3445), Color(0xFF3E4758)),
-                bands = Color(0xFF7A869C), bandAlpha = 0.35f, fog = true,
-                back = Color(0xFF2A3242), front = Color(0xFF111620), pines = Color(0xFF0A0D14),
+                bands = Color(0xFF7A869C),
+                bandAlpha = 0.35f,
+                fog = true,
+                back = Color(0xFF2A3242),
+                front = Color(0xFF111620),
+                pines = Color(0xFF0A0D14),
             )
             SkyTone.RAIN -> SceneLook(
                 sky = listOf(Color(0xFF0A111E), Color(0xFF16223A), Color(0xFF22314A)),
-                bands = Color(0xFF4A5A78), bandAlpha = 0.45f, rain = true,
-                back = Color(0xFF1A2536), front = Color(0xFF0A1018), pines = Color(0xFF05090E),
+                bands = Color(0xFF4A5A78),
+                bandAlpha = 0.45f,
+                rain = true,
+                back = Color(0xFF1A2536),
+                front = Color(0xFF0A1018),
+                pines = Color(0xFF05090E),
             )
             SkyTone.SNOW -> SceneLook(
                 sky = listOf(Color(0xFF0E1828), Color(0xFF1F2E4A), Color(0xFF3A4C6A)),
@@ -276,8 +302,13 @@ internal data class SceneLook(
             )
             SkyTone.STORM -> SceneLook(
                 sky = listOf(Color(0xFF0C0510), Color(0xFF2A0F1E), Color(0xFF4A1A22)),
-                bands = Color(0xFF5A2A38), bandAlpha = 0.55f, rain = true, bolt = true,
-                back = Color(0xFF2A1420), front = Color(0xFF10070C), pines = Color(0xFF080306),
+                bands = Color(0xFF5A2A38),
+                bandAlpha = 0.55f,
+                rain = true,
+                bolt = true,
+                back = Color(0xFF2A1420),
+                front = Color(0xFF10070C),
+                pines = Color(0xFF080306),
             )
         }
     }
@@ -383,16 +414,22 @@ private class SceneShapes(
                     }
                 }
             }
-            val caps = if (look.caps && look.city != null) roofSnow else if (look.caps) Path().apply {
-                // A white cap on each back peak.
-                backPts.zipWithNext().forEach { (a, b) ->
-                    val peak = if (a.y < b.y) a else b
-                    moveTo(peak.x - 14 * dp, peak.y + 10 * dp)
-                    lineTo(peak.x, peak.y)
-                    lineTo(peak.x + 14 * dp, peak.y + 10 * dp)
-                    close()
+            val caps = if (look.caps && look.city != null) {
+                roofSnow
+            } else if (look.caps) {
+                Path().apply {
+                    // A white cap on each back peak.
+                    backPts.zipWithNext().forEach { (a, b) ->
+                        val peak = if (a.y < b.y) a else b
+                        moveTo(peak.x - 14 * dp, peak.y + 10 * dp)
+                        lineTo(peak.x, peak.y)
+                        lineTo(peak.x + 14 * dp, peak.y + 10 * dp)
+                        close()
+                    }
                 }
-            } else null
+            } else {
+                null
+            }
             val pines = Path().apply {
                 var x = 4 * dp
                 while (x < w) {
@@ -428,17 +465,29 @@ private class SceneShapes(
             } else {
                 emptyList()
             }
-            val drops = List(if (look.rain) 110 else if (look.snow) 80 else 0) { Offset(r.nextFloat() * w, r.nextFloat() * h) }
-            val bolt = if (look.bolt) Path().apply {
-                var x = w * 0.32f
-                var y = hz * 0.2f
-                moveTo(x, y)
-                while (y < hz - 40 * dp) {
-                    x += (r.nextFloat() - 0.45f) * 22 * dp
-                    y += (14 + r.nextFloat() * 12) * dp
-                    lineTo(x, y)
+            val drops = List(
+                if (look.rain) {
+                    110
+                } else if (look.snow) {
+                    80
+                } else {
+                    0
+                },
+            ) { Offset(r.nextFloat() * w, r.nextFloat() * h) }
+            val bolt = if (look.bolt) {
+                Path().apply {
+                    var x = w * 0.32f
+                    var y = hz * 0.2f
+                    moveTo(x, y)
+                    while (y < hz - 40 * dp) {
+                        x += (r.nextFloat() - 0.45f) * 22 * dp
+                        y += (14 + r.nextFloat() * 12) * dp
+                        lineTo(x, y)
+                    }
                 }
-            } else null
+            } else {
+                null
+            }
             val curtains = look.curtains.map { c ->
                 val base = hz * c.base
                 val tall = hz * c.height
@@ -511,7 +560,13 @@ private fun DrawScope.drawScene(s: SceneShapes, look: SceneLook, hz: Float, phas
     }
     s.bolt?.let { bolt ->
         // A flash now and then while it moves; a still storm keeps its bolt showing.
-        val flash = if (!moving) 0.85f else if (phase % 0.5f < 0.06f) 1f else 0f
+        val flash = if (!moving) {
+            0.85f
+        } else if (phase % 0.5f < 0.06f) {
+            1f
+        } else {
+            0f
+        }
         if (flash > 0f) {
             drawRect(Color(0xFFFFC777), alpha = 0.08f * flash, size = Size(w, hz))
             if (look.city != null) {
@@ -525,7 +580,8 @@ private fun DrawScope.drawScene(s: SceneShapes, look: SceneLook, hz: Float, phas
     if (look.fog) {
         drawRect(
             Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF8C97AB).copy(alpha = 0.35f), Color.Transparent), hz - 60 * dp, hz),
-            Offset(0f, hz - 60 * dp), Size(w, 60 * dp),
+            Offset(0f, hz - 60 * dp),
+            Size(w, 60 * dp),
         )
     }
     drawPath(s.front, look.front)

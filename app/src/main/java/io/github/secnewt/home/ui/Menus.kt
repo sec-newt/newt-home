@@ -1,51 +1,35 @@
 package io.github.secnewt.home.ui
 
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.OutlinedTextField
-import io.github.secnewt.home.apps.HelpTopic
-import io.github.secnewt.home.apps.HomeSwitch
-import io.github.secnewt.ui.NewtSettingsCard
-import io.github.secnewt.ui.NewtSwitchRow
-import io.github.secnewt.ui.NewtPrimaryButton
-import io.github.secnewt.ui.NewtTone
-import io.github.secnewt.ui.newtGradient
-import io.github.secnewt.ui.onNewtGradient
-import io.github.secnewt.ui.neonFieldColors
-import io.github.secnewt.ui.neonOutline
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -56,18 +40,14 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.addPathNodes
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextDecoration
-import io.github.secnewt.home.apps.SystemInfoText
-import io.github.secnewt.home.apps.BatteryLevel
-import io.github.secnewt.home.apps.DeviceStatus
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -82,37 +62,57 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.secnewt.home.apps.AgendaText
 import io.github.secnewt.home.apps.AppShortcut
+import io.github.secnewt.home.apps.BatteryLevel
 import io.github.secnewt.home.apps.CommandHelp
 import io.github.secnewt.home.apps.DayEvent
+import io.github.secnewt.home.apps.DeviceStatus
 import io.github.secnewt.home.apps.Folders
+import io.github.secnewt.home.apps.HelpTopic
+import io.github.secnewt.home.apps.HomeSwitch
 import io.github.secnewt.home.apps.LauncherApp
 import io.github.secnewt.home.apps.SearchWords
 import io.github.secnewt.home.apps.SystemInfo
+import io.github.secnewt.home.apps.SystemInfoText
+import io.github.secnewt.home.apps.WeatherHour
+import io.github.secnewt.home.apps.WeatherNow
+import io.github.secnewt.home.apps.WeatherText
 import io.github.secnewt.home.apps.Websites
 import io.github.secnewt.ui.NewtFonts
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.ui.res.painterResource
+import io.github.secnewt.ui.NewtPrimaryButton
+import io.github.secnewt.ui.NewtSettingsCard
+import io.github.secnewt.ui.NewtSwitchRow
+import io.github.secnewt.ui.NewtTone
 import io.github.secnewt.ui.NewtWeather
-import io.github.secnewt.home.apps.WeatherNow
-import io.github.secnewt.home.apps.WeatherHour
-import io.github.secnewt.home.apps.WeatherText
+import io.github.secnewt.ui.neonFieldColors
+import io.github.secnewt.ui.neonOutline
+import io.github.secnewt.ui.newtGradient
+import io.github.secnewt.ui.onNewtGradient
+import kotlin.math.roundToInt
 
 /**
  * The home screen with a [menu] over it while [menuOpen]. While a menu is open, everything
@@ -458,6 +458,7 @@ private fun NameField(
     val clean = Folders.cleanName(text)
     val isTaken = clean.isNotEmpty() && !clean.equals(Folders.cleanName(initial), ignoreCase = true) && taken(clean)
     val canSave = clean.isNotEmpty() && !isTaken
+
     // Save stays tappable (a greyed-out button is hard to read); tapping it too early explains why.
     fun save() {
         if (canSave) onSave(clean) else triedEmpty = clean.isEmpty()
@@ -708,21 +709,23 @@ fun AgendaSheet(
         }
         if (cleanLook()) {
             CleanDay(events, now, time, onOpenEvent)
-        } else events.forEach { event ->
-            val done = !event.allDay && event.end <= now
-            val status = when {
-                done -> " · done"
-                AgendaText.isNow(event, now) -> " · now"
-                else -> ""
+        } else {
+            events.forEach { event ->
+                val done = !event.allDay && event.end <= now
+                val status = when {
+                    done -> " · done"
+                    AgendaText.isNow(event, now) -> " · now"
+                    else -> ""
+                }
+                val detail = buildString {
+                    append(
+                        if (event.allDay) "All day" else "${time(event.begin)} to ${time(event.end)}",
+                    )
+                    append(status)
+                    if (event.location.isNotEmpty()) append(" · ${event.location}")
+                }
+                MenuOption(event.title, detail, onClick = { onOpenEvent(event) }, marker = event.color)
             }
-            val detail = buildString {
-                append(
-                    if (event.allDay) "All day" else "${time(event.begin)} to ${time(event.end)}",
-                )
-                append(status)
-                if (event.location.isNotEmpty()) append(" · ${event.location}")
-            }
-            MenuOption(event.title, detail, onClick = { onOpenEvent(event) }, marker = event.color)
         }
         MenuOption("Open calendar", "Opens your calendar app at today", onClick = onOpenCalendar, icon = Icons.Filled.DateRange)
         MenuOption(
